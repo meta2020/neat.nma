@@ -17,7 +17,7 @@ forest_SUCRA_plot(
   table.text.size,
   sucra.text.size,
   labels = NULL,
-  font.family = "Helvetica",
+  font.family = NULL,
   plot.scale = 0.9
 )
 }
@@ -84,7 +84,7 @@ title.size =12,
 table.text.size=4,
 sucra.text.size=4,
 labels="Title",
-font.family = "Helvetica",
+font.family = NULL,
 plot.scale=0.9
 )
 

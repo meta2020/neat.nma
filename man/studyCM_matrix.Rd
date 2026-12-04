@@ -4,36 +4,48 @@
 \alias{studyCM_matrix}
 \title{Contribution matrix of frequentist net-meta}
 \usage{
-studyCM_matrix(comp.all, nmt)
+studyCM_matrix(comp.all = NULL, nmt, model = c("random", "common"))
 }
 \arguments{
-\item{comp.all}{all comparisoin}
+\item{comp.all}{character vector of comparisons, written "trt1:trt2" with the
+treatment ids used in \code{nmt}. Default: all pairwise comparisons.}
 
 \item{nmt}{results from model_netmeta function}
+
+\item{model}{"random" (default; uses tau of \code{nmt}) or "common" (tau = 0)}
 }
 \value{
-matrix
+A data.frame with one row per comparison in \code{comp.all} and
+one column per study (in the order of \code{nmt$studies}); each row sums to 100.
 }
 \description{
+Percentage contribution of each study to each network estimate,
+following the flow decomposition of the hat matrix
+(Papakonstantinou et al., 2018, F1000Research 7:610), ported from
+\url{https://github.com/esm-ispm-unibe-ch/flow_contribution}.
+}
+\details{
 To calculate the contribution matrix.
 }
 \examples{
 
-LDT1 <- read.csv(system.file("extdata", "HR_SH_D.csv", package = "net.meta"))
-trt1 <- read.table(system.file("extdata", "HR_SH_D.txt", package = "net.meta"),
-    header=TRUE,quote = '"', stringsAsFactors=FALSE)
+data(dat_d)
+trt1 <- dat_d$trt1
+ldt1 <- dat_d$ldt1
 
 trt1$description <- factor(trt1$description, trt1$description)
-LDT1$study <- factor(LDT1$study, unique(LDT1$study))
+ldt1$study <- factor(ldt1$study, unique(ldt1$study))
 
-nmt1 <- model_netmeta(long.data = LDT1,
-treatment=LDT1$treatment,
-id.treatments = trt1,
-reference = "A",
-outcome = "HR")
+nmt1 <- model_netmeta(
+  long.data = ldt1,
+  treatment = ldt1$treatment,
+  id.treatments = trt1,
+  reference = "A",
+  outcome = "HR"
+)
 
 name1 <- NULL
-for(i in 1:(length(trt1$id)-1)){
+for (i in 1:(length(trt1$id) - 1)) {
   name1 <- c(name1, paste0(trt1$id[i], ":", trt1$id[-(1:i)]))
 }
 

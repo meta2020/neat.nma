@@ -43,19 +43,20 @@ R packgae gemtc and rjags are required.
 }
 \examples{
 
-LDT1 <- read.csv(system.file("extdata", "HR_SH_D.csv", package = "net.meta"))
-trt1 <- read.table(system.file("extdata", "HR_SH_D.txt", package = "net.meta"),
-    header=TRUE,quote = '"', stringsAsFactors=FALSE)
+data(dat_d)
+trt1 <- dat_d$trt1
+ldt1 <- dat_d$ldt1
 
 trt1$description <- factor(trt1$description, trt1$description)
-LDT1$study <- factor(LDT1$study, unique(LDT1$study))
+ldt1$study <- factor(ldt1$study, unique(ldt1$study))
 
 set.seed(1)
 bmt1 <- model_gemtc(
-long.data=LDT1,
-id.treatments=trt1,
-reference="A",
-outcome="HR",
-mtc.n.adapt = 500, mtc.n.iter = 1000, mtc.thin = 20)
+  long.data = ldt1,
+  id.treatments = trt1,
+  reference = "A",
+  outcome = "HR",
+  mtc.n.adapt = 500, mtc.n.iter = 1000, mtc.thin = 20
+)
 
 }

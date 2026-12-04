@@ -17,7 +17,7 @@ forest_table_plot(
   point.size = 4,
   labels = NULL,
   plot.scale = 0.9,
-  font.family = "Helvetica"
+  font.family = NULL
 )
 }
 \arguments{

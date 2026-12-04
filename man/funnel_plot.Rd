@@ -4,16 +4,7 @@
 \alias{funnel_plot}
 \title{Funnel plot from frequentist net-meta}
 \usage{
-funnel_plot(
-  nmt,
-  font.size,
-  text.size,
-  text.x.position,
-  cap,
-  x1,
-  x2,
-  font.family = "Helvetica"
-)
+funnel_plot(nmt, font.size, text.size, text.x.position, cap, x1, x2)
 }
 \arguments{
 \item{nmt}{results from model_netmeta function}
@@ -41,32 +32,34 @@ To plot the funnel plot from frequentist net-meta
 \examples{
 LDT1 <- read.csv(system.file("extdata", "HR_SH_D.csv", package = "net.meta"))
 trt1 <- read.table(system.file("extdata", "HR_SH_D.txt", package = "net.meta"),
-    header=TRUE,quote = '"', stringsAsFactors=FALSE)
+  header = TRUE, quote = '"', stringsAsFactors = FALSE
+)
 
 trt1$description <- factor(trt1$description, trt1$description)
 LDT1$study <- factor(LDT1$study, unique(LDT1$study))
 
-trt1$label <- paste0(trt1$id,"-", trt1$description)
+trt1$label <- paste0(trt1$id, "-", trt1$description)
 LDT1$label <- factor(LDT1$treatment, labels = trt1$label)
 
-trt1$label <- paste0(trt1$id,"-", trt1$description)
+trt1$label <- paste0(trt1$id, "-", trt1$description)
 LDT1$label <- factor(LDT1$treatment, labels = trt1$label)
 
 nmt.lab1 <- model_netmeta(
-  long.data=LDT1[,-2],
-  treatment=LDT1$label,
-  id.treatments=trt1,
+  long.data = LDT1[, -2],
+  treatment = LDT1$label,
+  id.treatments = trt1,
   reference = trt1$label[1],
-  outcome="HR")
+  outcome = "HR"
+)
 
 funnel_plot(
   nmt.lab1,
-  font.size=10,
-  text.size=4,
-  text.x.position=0,
-  x1=-1,
-  x2=3,
-  cap="HR"
-  )
+  font.size = 10,
+  text.size = 4,
+  text.x.position = 0,
+  x1 = -1,
+  x2 = 3,
+  cap = "HR"
+)
 
 }
