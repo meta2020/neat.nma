@@ -16,28 +16,26 @@
 #' @param cap caption
 #' @param x1 left xlim
 #' @param x2 right xlim
-#' @param font.family "Helvetica" or "Times New Roman"
-
 #'
 #' @export
 #' @examples
-#' LDT1 <- read.csv(system.file("extdata", "HR_SH_D.csv", package = "net.meta"))
-#' trt1 <- read.table(system.file("extdata", "HR_SH_D.txt", package = "net.meta"),
-#'   header = TRUE, quote = '"', stringsAsFactors = FALSE
-#' )
+#' data(dat_d)
+#' trt1 <- dat_d$trt1
+#' ldt1 <- dat_d$ldt1
 #'
 #' trt1$description <- factor(trt1$description, trt1$description)
-#' LDT1$study <- factor(LDT1$study, unique(LDT1$study))
+#' ldt1$study <- factor(ldt1$study, unique(ldt1$study))
+#'
 #'
 #' trt1$label <- paste0(trt1$id, "-", trt1$description)
-#' LDT1$label <- factor(LDT1$treatment, labels = trt1$label)
+#' ldt1$label <- factor(ldt1$treatment, labels = trt1$label)
 #'
 #' trt1$label <- paste0(trt1$id, "-", trt1$description)
-#' LDT1$label <- factor(LDT1$treatment, labels = trt1$label)
+#' ldt1$label <- factor(ldt1$treatment, labels = trt1$label)
 #'
 #' nmt.lab1 <- model_netmeta(
-#'   long.data = LDT1[, -2],
-#'   treatment = LDT1$label,
+#'   long.data = ldt1[, -2],
+#'   treatment = ldt1$label,
 #'   id.treatments = trt1,
 #'   reference = trt1$label[1],
 #'   outcome = "HR"
@@ -67,7 +65,7 @@ funnel_plot <- function(
   netmeta.f <- funnel(nmt,
     order = nmt$trts, legend = TRUE,
     pos.legend = "bottomright", pos.tests = "topleft",
-    linreg = TRUE, rank = FALSE, mm = FALSE, digits.pval = 2
+    method.bias = "Egger", digits.pval = 2
   )
 
   ## change treatment legend
@@ -110,11 +108,11 @@ funnel_plot <- function(
     ylim(max(netmeta.f$seTE), 0) +
     geom_polygon(data = tri2, mapping = aes(x = x, y = y), fill = "#8c8c8c", alpha = 0.2) +
     geom_polygon(data = tri1, mapping = aes(x = x, y = y), fill = "#cccccc", alpha = 0.5) +
-    geom_segment(aes(x = mean, y = 0, xend = mean, yend = max(netmeta.f$seTE)), linetype = 2, size = 0.1, alpha = 0.2) +
-    geom_segment(aes(x = mean, y = 0, xend = mean + qnorm(0.025) * max(netmeta.f$seTE), yend = max(netmeta.f$seTE)), linetype = 4, size = 0.1, alpha = 0.2) +
-    geom_segment(aes(x = mean, y = 0, xend = mean - qnorm(0.025) * max(netmeta.f$seTE), yend = max(netmeta.f$seTE)), linetype = 4, size = 0.1, alpha = 0.2) +
-    geom_segment(aes(x = mean, y = 0, xend = mean + qnorm(0.005) * max(netmeta.f$seTE), yend = max(netmeta.f$seTE)), linetype = 6, size = 0.1, alpha = 0.1) +
-    geom_segment(aes(x = mean, y = 0, xend = mean - qnorm(0.005) * max(netmeta.f$seTE), yend = max(netmeta.f$seTE)), linetype = 6, size = 0.1, alpha = 0.1) +
+    annotate("segment", x = mean, y = 0, xend = mean, yend = max(netmeta.f$seTE), linetype = 2, linewidth = 0.1, alpha = 0.2) +
+    annotate("segment", x = mean, y = 0, xend = mean + qnorm(0.025) * max(netmeta.f$seTE), yend = max(netmeta.f$seTE), linetype = 4, linewidth = 0.1, alpha = 0.2) +
+    annotate("segment", x = mean, y = 0, xend = mean - qnorm(0.025) * max(netmeta.f$seTE), yend = max(netmeta.f$seTE), linetype = 4, linewidth = 0.1, alpha = 0.2) +
+    annotate("segment", x = mean, y = 0, xend = mean + qnorm(0.005) * max(netmeta.f$seTE), yend = max(netmeta.f$seTE), linetype = 6, linewidth = 0.1, alpha = 0.1) +
+    annotate("segment", x = mean, y = 0, xend = mean - qnorm(0.005) * max(netmeta.f$seTE), yend = max(netmeta.f$seTE), linetype = 6, linewidth = 0.1, alpha = 0.1) +
     geom_point(aes(x = TE.adj, y = seTE, color = comparison, shape = comparison), size = 3) +
     scale_shape_manual(values = 1:nlevels(netmeta.f$comparison)) +
     xlim(x1, x2) +

@@ -54,45 +54,48 @@ a ggplot object
 To plot the network graph with SUCRA.
 }
 \examples{
-LDT1 <- read.csv(system.file("extdata", "HR_SH_D.csv", package = "net.meta"))
-trt1 <- read.table(system.file("extdata", "HR_SH_D.txt", package = "net.meta"),
-    header=TRUE,quote = '"', stringsAsFactors=FALSE)
+trt1 <- dat_d$trt1
+ldt1 <- dat_d$ldt1
 
 trt1$description <- factor(trt1$description, trt1$description)
-LDT1$study <- factor(LDT1$study, unique(LDT1$study))
+ldt1$study <- factor(ldt1$study, unique(ldt1$study))
 
 bmt1 <- model_gemtc(
-long.data=LDT1,
-id.treatments=trt1,
-reference="A",
-outcome="HR",
-mtc.n.adapt = 5000, mtc.n.iter = 10000, mtc.thin = 20)
+  long.data = ldt1,
+  id.treatments = trt1,
+  reference = "A",
+  outcome = "HR",
+  mtc.n.adapt = 5000, mtc.n.iter = 10000, mtc.thin = 20
+)
 
 # View(bmt1)
 
-sucra1 <-SUCRA(bmt1)
+sucra1 <- SUCRA(bmt1)
 
-trt1$label <- paste0(trt1$id,"-", trt1$description)
-LDT1$label <- factor(LDT1$treatment, labels = trt1$label)
+trt1$label <- paste0(trt1$id, "-", trt1$description)
+ldt1$label <- factor(ldt1$treatment, labels = trt1$label)
 
 
-nmt1 <- model_netmeta(long.data = LDT1,
-                      treatment=LDT1$treatment,
-                      id.treatments = trt1,
-                      reference = "A",
-                      outcome = "HR")
+nmt1 <- model_netmeta(
+  long.data = ldt1,
+  treatment = ldt1$treatment,
+  id.treatments = trt1,
+  reference = "A",
+  outcome = "HR"
+)
 
 # View(nmt1)
 
-p<- net_score_plot(
-nmt1, sucra1,
-lab=trt1$description,
-scl=1.1,ofs =0,
-font.size = 1,
-pos=0.5,
-title.size=10,
-sucra.text.size=4,
-font.family="Helvetica",
-labels="")
+p <- net_score_plot(
+  nmt1, sucra1,
+  lab = trt1$description,
+  scl = 1.1, ofs = 0,
+  font.size = 1,
+  pos = 0.5,
+  title.size = 10,
+  sucra.text.size = 4,
+  font.family = "Helvetica",
+  labels = ""
+)
 
 }

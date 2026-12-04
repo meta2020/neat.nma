@@ -20,8 +20,6 @@ funnel_plot(nmt, font.size, text.size, text.x.position, cap, x1, x2)
 \item{x1}{left xlim}
 
 \item{x2}{right xlim}
-
-\item{font.family}{"Helvetica" or "Times New Roman"}
 }
 \value{
 plot and ggplot objects
@@ -30,23 +28,23 @@ plot and ggplot objects
 To plot the funnel plot from frequentist net-meta
 }
 \examples{
-LDT1 <- read.csv(system.file("extdata", "HR_SH_D.csv", package = "net.meta"))
-trt1 <- read.table(system.file("extdata", "HR_SH_D.txt", package = "net.meta"),
-  header = TRUE, quote = '"', stringsAsFactors = FALSE
-)
+data(dat_d)
+trt1 <- dat_d$trt1
+ldt1 <- dat_d$ldt1
 
 trt1$description <- factor(trt1$description, trt1$description)
-LDT1$study <- factor(LDT1$study, unique(LDT1$study))
+ldt1$study <- factor(ldt1$study, unique(ldt1$study))
+
 
 trt1$label <- paste0(trt1$id, "-", trt1$description)
-LDT1$label <- factor(LDT1$treatment, labels = trt1$label)
+ldt1$label <- factor(ldt1$treatment, labels = trt1$label)
 
 trt1$label <- paste0(trt1$id, "-", trt1$description)
-LDT1$label <- factor(LDT1$treatment, labels = trt1$label)
+ldt1$label <- factor(ldt1$treatment, labels = trt1$label)
 
 nmt.lab1 <- model_netmeta(
-  long.data = LDT1[, -2],
-  treatment = LDT1$label,
+  long.data = ldt1[, -2],
+  treatment = ldt1$label,
   id.treatments = trt1,
   reference = trt1$label[1],
   outcome = "HR"

@@ -44,6 +44,7 @@ for (i in 1:(length(trt1$id) - 1)) {
 
 data(assess)
 
+study.CM1 <- studyCM_matrix(name1, nmt1)
 
 p <- RoB_plot(study.CM1, assess$ROB, lab.size = 10)
 

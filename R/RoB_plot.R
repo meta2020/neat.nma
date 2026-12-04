@@ -35,6 +35,7 @@
 #'
 #' data(assess)
 #'
+#' study.CM1 <- studyCM_matrix(name1, nmt1)
 #'
 #' p <- RoB_plot(study.CM1, assess$ROB, lab.size = 10)
 #'

@@ -10,7 +10,6 @@ Description: This package synthesized bayesian and frequentist network meta-anal
 Depends: R (>= 3.5.0)
 Imports:
     gemtc,
-    rjags,
     netmeta,
     meta,
     cowplot,
@@ -31,4 +30,4 @@ Suggests:
     devtools,
     usethis,
     stargazer
-Config/roxygen2/version: 8.1.0
+Config/roxygen2/version: 8.1.1

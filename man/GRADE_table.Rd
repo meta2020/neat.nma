@@ -45,59 +45,64 @@ GRADE table matrix
 To calculate the GRADE table.
 }
 \examples{
-LDT1 <- read.csv(system.file("extdata", "HR_SH_D.csv", package = "net.meta"))
-trt1 <- read.table(system.file("extdata", "HR_SH_D.txt", package = "net.meta"),
-    header=TRUE,quote = '"', stringsAsFactors=FALSE)
+data(dat_d)
+trt1 <- dat_d$trt1
+ldt1 <- dat_d$ldt1
 
 trt1$description <- factor(trt1$description, trt1$description)
-LDT1$study <- factor(LDT1$study, unique(LDT1$study))
+ldt1$study <- factor(ldt1$study, unique(ldt1$study))
 
 set.seed(1)
 bmt1 <- model_gemtc(
-long.data=LDT1,
-id.treatments=trt1,
-reference="A",
-outcome="HR",
-mtc.n.adapt = 500, mtc.n.iter = 1000, mtc.thin = 20)
+  long.data = ldt1,
+  id.treatments = trt1,
+  reference = "A",
+  outcome = "HR",
+  mtc.n.adapt = 500, mtc.n.iter = 1000, mtc.thin = 20
+)
 
-nmt1 <- model_netmeta(long.data = LDT1,
-treatment=LDT1$treatment,
-id.treatments = trt1,
-reference = "A",
-outcome = "HR")
+nmt1 <- model_netmeta(
+  long.data = ldt1,
+  treatment = ldt1$treatment,
+  id.treatments = trt1,
+  reference = "A",
+  outcome = "HR"
+)
 
 name1 <- NULL
-for(i in 1:(length(trt1$id)-1)){
+for (i in 1:(length(trt1$id) - 1)) {
   name1 <- c(name1, paste0(trt1$id[i], ":", trt1$id[-(1:i)]))
 }
 
 study.CM1 <- studyCM_matrix(name1, nmt1)
 
-study.assess1 <- read.csv(system.file("extdata", "HR_SH_A.csv", package = "net.meta"))
+data(assess)
 
-RB.comp1 <- rep(0, nrow(study.CM1)) #1 Yes, 0 no
+RB.comp1 <- rep(0, nrow(study.CM1)) # 1 Yes, 0 no
 
 
 RESULT.F1 <- GRADE_table(
   study.CM1,
-  bmt=bmt1,
-  nmt=nmt1,
-  rob=study.assess1$ROB,
-  ind=study.assess1$IND,
-  report.bias=RB.comp1,
+  bmt = bmt1,
+  nmt = nmt1,
+  rob = assess$ROB,
+  ind = assess$IND,
+  report.bias = RB.comp1,
   effect.size = "ratio",
-  clinical.effect.size=1.25,
-  model="Freq")
+  clinical.effect.size = 1.25,
+  model = "Freq"
+)
 
 RESULT.B1 <- GRADE_table(
   study.CM1,
   bmt1,
   nmt1,
-  rob=study.assess1$ROB,  ## define Rob per study
-  ind=study.assess1$IND,  ## define Indirectness per study
-  report.bias=RB.comp1,
+  rob = assess$ROB, ## define Rob per study
+  ind = assess$IND, ## define Indirectness per study
+  report.bias = RB.comp1,
   effect.size = "ratio",
-  clinical.effect.size=1.25,
-  model="Bayes")
+  clinical.effect.size = 1.25,
+  model = "Bayes"
+)
 
 }

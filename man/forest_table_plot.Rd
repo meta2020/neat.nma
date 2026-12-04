@@ -55,48 +55,54 @@ To give the forest plot with table of bayesian results from model_gemtc or
 combined forest plot of bayesian results, frequentist results, and prediction interval from model_gemtc and model_netmeta.
 }
 \examples{
-LDT1 <- read.csv(system.file("extdata", "HR_SH_D.csv", package = "net.meta"))
-trt1 <- read.table(system.file("extdata", "HR_SH_D.txt", package = "net.meta"),
-    header=TRUE,quote = '"', stringsAsFactors=FALSE)
+data(dat_d)
+trt1 <- dat_d$trt1
+ldt1 <- dat_d$ldt1
 
 trt1$description <- factor(trt1$description, trt1$description)
-LDT1$study <- factor(LDT1$study, unique(LDT1$study))
+ldt1$study <- factor(ldt1$study, unique(ldt1$study))
+
 
 bmt1 <- model_gemtc(
-long.data=LDT1,
-id.treatments=trt1,
-reference="A",
-outcome="HR",
-mtc.n.adapt = 5000, mtc.n.iter = 10000, mtc.thin = 20)
+  long.data = ldt1,
+  id.treatments = trt1,
+  reference = "A",
+  outcome = "HR",
+  mtc.n.adapt = 5000, mtc.n.iter = 10000, mtc.thin = 20
+)
 
 forest_table_plot(
-type="bayesian",
-bmt=bmt1,
-x.lab = "X caption",
-x1=0,
-x2=40,
-title.size =12,
-text.size =4,
-digits = 2,
-font.family="Helvetica")
+  type = "bayesian",
+  bmt = bmt1,
+  x.lab = "X caption",
+  x1 = 0,
+  x2 = 40,
+  title.size = 12,
+  text.size = 4,
+  digits = 2,
+  font.family = "Helvetica"
+)
 
-nmt1 <- model_netmeta(long.data = LDT1,
-                      treatment=LDT1$treatment,
-                      id.treatments = trt1,
-                      reference = "A",
-                      outcome = "HR")
+nmt1 <- model_netmeta(
+  long.data = ldt1,
+  treatment = ldt1$treatment,
+  id.treatments = trt1,
+  reference = "A",
+  outcome = "HR"
+)
 
 # View(nmt1)
 
 forest_table_plot(
-type="all",
-bmt=bmt1,
-nmt=nmt1,
-x.lab = "X caption",
-x1=0,
-x2=50,
-title.size =12,
-text.size =4,
-digits = 2)
+  type = "all",
+  bmt = bmt1,
+  nmt = nmt1,
+  x.lab = "X caption",
+  x1 = 0,
+  x2 = 50,
+  title.size = 12,
+  text.size = 4,
+  digits = 2
+)
 
 }
