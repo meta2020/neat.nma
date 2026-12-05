@@ -5,22 +5,25 @@
 <meta charset="utf-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>The Functions for Network Meta Analysis • net.meta</title>
-<script src="deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<title>Neat Plots for Network Meta Analysis • neat.nma</title>
+<script src="lightswitch.js"></script><script src="deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
-<script src="deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
+<script src="deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="deps/Inter-0.5.0/font.css" rel="stylesheet">
+<link href="deps/Fira_Code-0.5.0/font.css" rel="stylesheet">
+<link href="deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
-<script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><meta property="og:title" content="The Functions for Network Meta Analysis">
-<meta name="description" content="This package synthesized bayesian and frequentist network meta-analysis methods, including useful plots and tables.">
-<meta property="og:description" content="This package synthesized bayesian and frequentist network meta-analysis methods, including useful plots and tables.">
+<script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><link href="extra.css" rel="stylesheet">
+<meta property="og:title" content="Neat Plots for Network Meta Analysis">
+<meta name="description" content="This package implements bayesian and frequentist network meta-analysis methods, and gives useful plots and tables.">
+<meta property="og:description" content="This package implements bayesian and frequentist network meta-analysis methods, and gives useful plots and tables.">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
-    <nav class="navbar navbar-expand-lg fixed-top bg-light" data-bs-theme="light" aria-label="Site navigation"><div class="container">
+    <nav class="navbar navbar-expand-lg fixed-top " aria-label="Site navigation"><div class="container">
 
-    <a class="navbar-brand me-2" href="index.html">net.meta</a>
+    <a class="navbar-brand me-2" href="index.html">neat.nma</a>
 
     <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0</small>
 
@@ -38,7 +41,15 @@
 <li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="search.json">
 </form></li>
-<li class="nav-item"><a class="external-link nav-link" href="https://github.com/meta2020/net.meta/" aria-label="GitHub"><span class="fa fab fa-github fa-lg"></span></a></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/meta2020/neat.nma" aria-label="GitHub"><span class="fa fab fa-github fa-lg"></span></a></li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-lightswitch" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true" aria-label="Light switch"><span class="fa fa-sun"></span></button>
+  <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdown-lightswitch">
+<li><button class="dropdown-item" data-bs-theme-value="light"><span class="fa fa-sun"></span> Light</button></li>
+    <li><button class="dropdown-item" data-bs-theme-value="dark"><span class="fa fa-moon"></span> Dark</button></li>
+    <li><button class="dropdown-item" data-bs-theme-value="auto"><span class="fa fa-adjust"></span> Auto</button></li>
+  </ul>
+</li>
       </ul>
 </div>
 
@@ -47,11 +58,11 @@
 </nav><div class="container template-home">
 <div class="row">
   <main id="main" class="col-md-9"><div class="section level1">
-<div class="page-header"><h1 id="netmeta">net.meta<a class="anchor" aria-label="anchor" href="#netmeta"></a>
+<div class="page-header"><h1 id="neatnma">neat.nma<a class="anchor" aria-label="anchor" href="#neatnma"></a>
 </h1></div>
 <!-- badges: start -->
 <!-- badges: end -->
-<p><strong>net.meta</strong> is a set of wrappers and plotting tools for network meta-analysis (NMA). It fits the same network with</p>
+<p><strong>neat.nma</strong> is a set of wrappers and plotting tools for network meta-analysis (NMA). It fits the same network with</p>
 <ul>
 <li>a <strong>frequentist</strong> model (wrapper of <code><a href="https://rdrr.io/pkg/netmeta/man/netmeta.html" class="external-link">netmeta::netmeta()</a></code>), and</li>
 <li>a <strong>Bayesian</strong> model (wrapper of <code><a href="https://rdrr.io/pkg/gemtc/man/mtc.run.html" class="external-link">gemtc::mtc.run()</a></code>, via JAGS),</li>
@@ -117,7 +128,7 @@
 <p>The package is not on CRAN. Install the development version from GitHub:</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># install.packages("remotes")</span></span>
-<span><span class="fu">remotes</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span><span class="st">"meta2020/net.meta"</span>, upgrade <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu">remotes</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span><span class="st">"meta2020/neat.nma"</span>, upgrade <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
 <p>The Bayesian model needs <a href="https://mcmc-jags.sourceforge.io/" class="external-link">JAGS</a> (&gt;= 4.0) installed on your computer; the R packages <code>gemtc</code> and <code>rjags</code> are installed automatically.</p>
 </div>
 <div class="section level2">
@@ -125,7 +136,7 @@
 </h2>
 <p>The package ships with an example network, <code>dat_d</code>, of 17 two-arm studies comparing 9 treatments (A–I) on a time-to-event outcome (number of events and exposure time per arm), and <code>assess</code>, the study-level risk-of-bias (<code>ROB</code>) and indirectness (<code>IND</code>) judgements for the same 17 studies (1 = low / no concerns, 2 = some concerns, 3 = high / major concerns).</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/meta2020/net.meta" class="external-link">net.meta</a></span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://meta2020.github.io/neat.nma/">neat.nma</a></span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">dat_d</span><span class="op">)</span></span>
 <span><span class="va">ldt1</span> <span class="op">&lt;-</span> <span class="va">dat_d</span><span class="op">$</span><span class="va">ldt1</span>   <span class="co"># arm-level data, long format</span></span>
@@ -222,29 +233,29 @@
 <span>  upper <span class="op">=</span> <span class="va">re</span><span class="op">$</span><span class="va">quantiles</span><span class="op">[</span>, <span class="st">"97.5%"</span><span class="op">]</span></span>
 <span><span class="op">)</span><span class="op">)</span>, <span class="fl">2</span><span class="op">)</span></span>
 <span><span class="co">#&gt;         HR lower upper</span></span>
-<span><span class="co">#&gt; d.A.B 1.13  0.63  2.09</span></span>
-<span><span class="co">#&gt; d.A.C 5.22  0.97 30.30</span></span>
-<span><span class="co">#&gt; d.A.D 3.15  0.60 17.46</span></span>
-<span><span class="co">#&gt; d.A.E 2.92  0.64 12.03</span></span>
-<span><span class="co">#&gt; d.A.F 2.82  0.53 15.44</span></span>
-<span><span class="co">#&gt; d.A.G 3.71  0.38 37.13</span></span>
-<span><span class="co">#&gt; d.A.H 3.38  0.50 21.46</span></span>
-<span><span class="co">#&gt; d.A.I 5.08  0.91 25.71</span></span>
+<span><span class="co">#&gt; d.A.B 1.11  0.61  2.05</span></span>
+<span><span class="co">#&gt; d.A.C 5.06  0.93 30.53</span></span>
+<span><span class="co">#&gt; d.A.D 2.97  0.59 15.98</span></span>
+<span><span class="co">#&gt; d.A.E 2.78  0.64 11.85</span></span>
+<span><span class="co">#&gt; d.A.F 2.70  0.53 15.24</span></span>
+<span><span class="co">#&gt; d.A.G 3.43  0.34 39.01</span></span>
+<span><span class="co">#&gt; d.A.H 3.14  0.48 23.64</span></span>
+<span><span class="co">#&gt; d.A.I 4.74  0.87 24.69</span></span>
 <span></span>
 <span><span class="co">## treatment ranking (SUCRA)</span></span>
 <span><span class="va">sucra1</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/SUCRA.html">SUCRA</a></span><span class="op">(</span><span class="va">bmt1</span><span class="op">)</span></span>
 <span><span class="va">sucra1</span></span>
 <span><span class="co">#&gt;   id treatment sucra</span></span>
-<span><span class="co">#&gt; 1  A        AA 0.894</span></span>
-<span><span class="co">#&gt; 2  B        BB 0.845</span></span>
-<span><span class="co">#&gt; 3  C        CC 0.196</span></span>
-<span><span class="co">#&gt; 4  D        DD 0.472</span></span>
-<span><span class="co">#&gt; 5  E        EE 0.531</span></span>
-<span><span class="co">#&gt; 6  F        FF 0.549</span></span>
-<span><span class="co">#&gt; 7  G        GG 0.390</span></span>
-<span><span class="co">#&gt; 8  H        HH 0.433</span></span>
-<span><span class="co">#&gt; 9  I        II 0.190</span></span></code></pre></div>
-<p>The Bayesian posterior estimates are close to the frequentist ones (MCMC results vary slightly from run to run). With lower hazard being better, AA ranks first (SUCRA = 0.894), followed by BB, while II and CC rank last.</p>
+<span><span class="co">#&gt; 1  A        AA 0.887</span></span>
+<span><span class="co">#&gt; 2  B        BB 0.843</span></span>
+<span><span class="co">#&gt; 3  C        CC 0.189</span></span>
+<span><span class="co">#&gt; 4  D        DD 0.478</span></span>
+<span><span class="co">#&gt; 5  E        EE 0.523</span></span>
+<span><span class="co">#&gt; 6  F        FF 0.538</span></span>
+<span><span class="co">#&gt; 7  G        GG 0.400</span></span>
+<span><span class="co">#&gt; 8  H        HH 0.442</span></span>
+<span><span class="co">#&gt; 9  I        II 0.199</span></span></code></pre></div>
+<p>The Bayesian posterior estimates are close to the frequentist ones (MCMC results vary slightly from run to run). With lower hazard being better, AA ranks first (SUCRA = 0.887), followed by BB, while CC and II rank last.</p>
 </div>
 <div class="section level2">
 <h2 id="id_3-forest-plots">3. Forest plots<a class="anchor" aria-label="anchor" href="#id_3-forest-plots"></a>
@@ -474,8 +485,8 @@
   </main><aside class="col-md-3"><div class="links">
 <h2 data-toc-skip>Links</h2>
 <ul class="list-unstyled">
-<li><a href="https://github.com/meta2020/net.meta/" class="external-link">Browse source code</a></li>
-<li><a href="https://github.com/meta2020/net.meta/issues" class="external-link">Report a bug</a></li>
+<li><a href="https://github.com/meta2020/neat.nma/" class="external-link">Browse source code</a></li>
+<li><a href="https://github.com/meta2020/neat.nma/issues" class="external-link">Report a bug</a></li>
 </ul>
 </div>
 
@@ -492,7 +503,7 @@
 <div class="citation">
 <h2 data-toc-skip>Citation</h2>
 <ul class="list-unstyled">
-<li><a href="authors.html#citation">Citing net.meta</a></li>
+<li><a href="authors.html#citation">Citing neat.nma</a></li>
 </ul>
 </div>
 

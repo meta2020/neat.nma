@@ -1,13 +1,13 @@
 
 <!-- README.md is generated from README.Rmd. Please edit that file -->
 
-# net.meta
+# neat.nma
 
 <!-- badges: start -->
 
 <!-- badges: end -->
 
-**net.meta** is a set of wrappers and plotting tools for network
+**neat.nma** is a set of wrappers and plotting tools for network
 meta-analysis (NMA). It fits the same network with
 
 - a **frequentist** model (wrapper of `netmeta::netmeta()`), and
@@ -38,7 +38,7 @@ The package is not on CRAN. Install the development version from GitHub:
 
 ``` r
 # install.packages("remotes")
-remotes::install_github("meta2020/net.meta", upgrade = FALSE)
+remotes::install_github("meta2020/neat.nma", upgrade = FALSE)
 ```
 
 The Bayesian model needs [JAGS](https://mcmc-jags.sourceforge.io/) (\>=
@@ -55,7 +55,7 @@ studies (1 = low / no concerns, 2 = some concerns, 3 = high / major
 concerns).
 
 ``` r
-library(net.meta)
+library(neat.nma)
 
 data(dat_d)
 ldt1 <- dat_d$ldt1   # arm-level data, long format
@@ -162,33 +162,33 @@ round(exp(cbind(
   upper = re$quantiles[, "97.5%"]
 )), 2)
 #>         HR lower upper
-#> d.A.B 1.13  0.63  2.09
-#> d.A.C 5.22  0.97 30.30
-#> d.A.D 3.15  0.60 17.46
-#> d.A.E 2.92  0.64 12.03
-#> d.A.F 2.82  0.53 15.44
-#> d.A.G 3.71  0.38 37.13
-#> d.A.H 3.38  0.50 21.46
-#> d.A.I 5.08  0.91 25.71
+#> d.A.B 1.11  0.61  2.05
+#> d.A.C 5.06  0.93 30.53
+#> d.A.D 2.97  0.59 15.98
+#> d.A.E 2.78  0.64 11.85
+#> d.A.F 2.70  0.53 15.24
+#> d.A.G 3.43  0.34 39.01
+#> d.A.H 3.14  0.48 23.64
+#> d.A.I 4.74  0.87 24.69
 
 ## treatment ranking (SUCRA)
 sucra1 <- SUCRA(bmt1)
 sucra1
 #>   id treatment sucra
-#> 1  A        AA 0.894
-#> 2  B        BB 0.845
-#> 3  C        CC 0.196
-#> 4  D        DD 0.472
-#> 5  E        EE 0.531
-#> 6  F        FF 0.549
-#> 7  G        GG 0.390
-#> 8  H        HH 0.433
-#> 9  I        II 0.190
+#> 1  A        AA 0.887
+#> 2  B        BB 0.843
+#> 3  C        CC 0.189
+#> 4  D        DD 0.478
+#> 5  E        EE 0.523
+#> 6  F        FF 0.538
+#> 7  G        GG 0.400
+#> 8  H        HH 0.442
+#> 9  I        II 0.199
 ```
 
 The Bayesian posterior estimates are close to the frequentist ones (MCMC
 results vary slightly from run to run). With lower hazard being better,
-AA ranks first (SUCRA = 0.894), followed by BB, while II and CC rank
+AA ranks first (SUCRA = 0.887), followed by BB, while CC and II rank
 last.
 
 ## 3. Forest plots

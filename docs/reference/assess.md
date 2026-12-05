@@ -2,11 +2,11 @@
 
 Study-level judgements of risk of bias and indirectness for the 17
 studies in
-[`dat_d`](https://meta2020.github.io/net.meta/reference/dat_d.md), used
+[`dat_d`](https://meta2020.github.io/neat.nma/reference/dat_d.md), used
 to build the GRADE (CINeMA-type) assessment with
-[`GRADE_table`](https://meta2020.github.io/net.meta/reference/GRADE_table.md)
+[`GRADE_table`](https://meta2020.github.io/neat.nma/reference/GRADE_table.md)
 and
-[`RoB_plot`](https://meta2020.github.io/net.meta/reference/RoB_plot.md).
+[`RoB_plot`](https://meta2020.github.io/neat.nma/reference/RoB_plot.md).
 
 ## Usage
 
@@ -38,9 +38,9 @@ A data frame with 17 rows (one row per study) and 4 variables:
 
 ## See also
 
-[`dat_d`](https://meta2020.github.io/net.meta/reference/dat_d.md),
-[`GRADE_table`](https://meta2020.github.io/net.meta/reference/GRADE_table.md),
-[`RoB_plot`](https://meta2020.github.io/net.meta/reference/RoB_plot.md)
+[`dat_d`](https://meta2020.github.io/neat.nma/reference/dat_d.md),
+[`GRADE_table`](https://meta2020.github.io/neat.nma/reference/GRADE_table.md),
+[`RoB_plot`](https://meta2020.github.io/neat.nma/reference/RoB_plot.md)
 
 ## Examples
 

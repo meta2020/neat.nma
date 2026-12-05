@@ -1,7 +1,33 @@
-url: https://meta2020.github.io/net.meta/
+url: https://meta2020.github.io/neat.nma/
 
 template:
   bootstrap: 5
+  bootswatch: flatly    # or: cosmo, lumen, litera, minty, sandstone, yeti, zephyr, lux
+  light-switch: true            # light / dark / auto toggle in the navbar
+  theme: a11y-light             # code highlighting (light mode)
+  theme-dark: a11y-dark         # code highlighting (dark mode)
+  bslib:
+    primary: "#3F51B5"          # indigo: links, buttons, active nav
+    secondary: "#00897B"        # teal accent
+    base_font: {google: "Inter"}
+    heading_font: {google: "Inter"}
+    code_font: {google: "Fira Code"}
+    font-size-base: "1rem"
+    line-height-base: 1.65
+    headings-font-weight: 600
+    border-radius: "0.5rem"
+    link-decoration: none
+    code-color: "#C2185B"
+
+navbar:
+  structure:
+    left:  [intro, reference, articles, tutorials, news]
+    right: [search, github, lightswitch]
+  components:
+    github:
+      icon: fab fa-github fa-lg
+      href: https://github.com/meta2020/neat.nma
+      aria-label: GitHub
 
 reference:
   - title: Models

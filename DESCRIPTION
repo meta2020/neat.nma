@@ -1,12 +1,12 @@
-Package: net.meta
+Package: neat.nma
 Type: Package
-Title: The Functions for Network Meta Analysis
+Title: Neat Plots for Network Meta Analysis
 Version: 0.1.0
 Authors@R: c(person("Yi", role = c("aut", "cre"),
-                     email = "zhouyi0426@126.com"))
+                     email = "zhouy@people.kobe-u.ac.jp"))
 Author: Yi [aut, cre]
-Maintainer: Yi <zhouyi0426@126.com>
-Description: This package synthesized bayesian and frequentist network meta-analysis methods, including useful plots and tables.
+Maintainer: Yi <zhouy@people.kobe-u.ac.jp>
+Description: This package implements bayesian and frequentist network meta-analysis methods, and gives useful plots and tables.
 Depends: R (>= 3.5.0)
 Imports:
     gemtc,
@@ -25,8 +25,8 @@ Imports:
 License: GPL-3 + file LICENSE
 Encoding: UTF-8
 LazyData: true
-URL: https://meta2020.github.io/net.meta/, https://github.com/meta2020/net.meta
-BugReports: https://github.com/meta2020/net.meta/issues
+URL: https://meta2020.github.io/neat.nma/, https://github.com/meta2020/neat.nma
+BugReports: https://github.com/meta2020/neat.nma/issues
 Suggests: 
     devtools,
     usethis,

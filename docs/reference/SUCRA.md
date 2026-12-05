@@ -54,13 +54,13 @@ bmt1 <- model_gemtc(
 
 SUCRA(bmt1)
 #>   id treatment sucra
-#> 1  A        AA 0.887
-#> 2  B        BB 0.837
-#> 3  C        CC 0.185
-#> 4  D        DD 0.482
-#> 5  E        EE 0.527
-#> 6  F        FF 0.558
-#> 7  G        GG 0.385
-#> 8  H        HH 0.440
-#> 9  I        II 0.200
+#> 1  A        AA 0.886
+#> 2  B        BB 0.839
+#> 3  C        CC 0.195
+#> 4  D        DD 0.485
+#> 5  E        EE 0.530
+#> 6  F        FF 0.549
+#> 7  G        GG 0.387
+#> 8  H        HH 0.438
+#> 9  I        II 0.192
 ```

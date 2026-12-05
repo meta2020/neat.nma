@@ -50,17 +50,17 @@ A list with two data frames:
 ## Details
 
 `ldt1` is in the long format required by
-[`model_gemtc`](https://meta2020.github.io/net.meta/reference/model_gemtc.md)
+[`model_gemtc`](https://meta2020.github.io/neat.nma/reference/model_gemtc.md)
 and
-[`model_netmeta`](https://meta2020.github.io/net.meta/reference/model_netmeta.md)
+[`model_netmeta`](https://meta2020.github.io/neat.nma/reference/model_netmeta.md)
 with `outcome = "HR"`; `trt1` is passed to their `id.treatments`
 argument.
 
 ## See also
 
-[`assess`](https://meta2020.github.io/net.meta/reference/assess.md),
-[`model_gemtc`](https://meta2020.github.io/net.meta/reference/model_gemtc.md),
-[`model_netmeta`](https://meta2020.github.io/net.meta/reference/model_netmeta.md)
+[`assess`](https://meta2020.github.io/neat.nma/reference/assess.md),
+[`model_gemtc`](https://meta2020.github.io/neat.nma/reference/model_gemtc.md),
+[`model_netmeta`](https://meta2020.github.io/neat.nma/reference/model_netmeta.md)
 
 ## Examples
 

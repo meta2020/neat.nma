@@ -1,0 +1,66 @@
+/* neat.nma pkgdown site: small polish on top of the bslib theme */
+
+/* navbar: subtle shadow instead of a hard border */
+.navbar {
+  box-shadow: 0 1px 8px rgba(0, 0, 0, 0.06);
+}
+
+/* headings: tighter spacing, accent bar on section titles */
+h1 {
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.contents h2 {
+  margin-top: 2.2rem;
+  padding-left: 0.6rem;
+  border-left: 4px solid var(--bs-secondary);
+}
+
+/* code blocks: soft background, rounded */
+pre {
+  border: none;
+  border-radius: var(--bs-border-radius);
+  background-color: var(--bs-tertiary-bg);
+  padding: 1rem 1.1rem;
+}
+
+/* figures and plots: centred, rounded, light shadow */
+.contents img,
+.contents .figure img {
+  display: block;
+  margin: 1rem auto;
+  max-width: 100%;
+  border-radius: var(--bs-border-radius);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+}
+
+/* reference index: each section reads as a card */
+.template-reference-index .section.level2 {
+  background: var(--bs-body-bg);
+  border: 1px solid var(--bs-border-color);
+  border-radius: var(--bs-border-radius);
+  padding: 0.5rem 1.25rem 1rem;
+  margin-bottom: 1.5rem;
+}
+.template-reference-index dt a {
+  font-family: var(--bs-font-monospace);
+  font-weight: 500;
+}
+
+/* tables: lighter lines, striped rows */
+.contents table {
+  border-collapse: collapse;
+}
+.contents table th {
+  border-bottom: 2px solid var(--bs-primary);
+}
+.contents table tr:nth-child(even) td {
+  background-color: var(--bs-tertiary-bg);
+}
+
+/* footer */
+footer {
+  border-top: 1px solid var(--bs-border-color);
+  margin-top: 3rem;
+  opacity: 0.85;
+}
