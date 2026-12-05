@@ -17,7 +17,16 @@
 #' @param table.text.size table text size
 #' @param sucra.text.size sucra text size
 #' @param labels label od the whole plot
-#' @param font.family "Helvetica" or "Times New Roman"
+#' @param font.family font family for all text in the plot, e.g. "serif",
+#' "sans", "mono", or a system font such as "Times New Roman" or "Arial".
+#' NULL (default) keeps the defaults (serif from \code{theme_tufte()} for
+#' axes and titles, the device default for the table and SUCRA labels).
+#' The generic names "serif", "sans" and "mono" work on every graphics
+#' device. A system font name works with the ragg devices
+#' (\code{ragg::agg_png()}, or Graphics > Backend: AGG in RStudio); on
+#' the default Windows device register it first, e.g.
+#' \code{windowsFonts("Times New Roman" = windowsFont("Times New Roman"))},
+#' and for \code{pdf()} use \code{cairo_pdf()} instead.
 #' @param plot.scale the scaled size of the whole plot
 #'
 #' @export
@@ -51,7 +60,7 @@
 #'   table.text.size = 4,
 #'   sucra.text.size = 4,
 #'   labels = "Title",
-#'   font.family = NULL,
+#'   font.family = "sans",
 #'   plot.scale = 0.9
 #' )
 #'
@@ -101,6 +110,13 @@ forest_SUCRA_plot <- function(
     tab.title <- "Risk Ratio (95% CrI)"
   }
 
+  ## font family
+  ## - theme text: NULL inherits from the base theme
+  ## - geom text: "" is the device default (a NULL family is not accepted)
+
+  tufte.family <- if (is.null(font.family)) "serif" else font.family
+  geom.family <- if (is.null(font.family)) "" else font.family
+
   ## treatment label
   labs <- bmt$treatment$description[!bmt$treatment$description %in% bmt$ref.treatment$description]
   df$label <- reorder(labs, order(labs))
@@ -112,7 +128,7 @@ forest_SUCRA_plot <- function(
     aes(x = point_est, y = label)
   ) + # reorder(label, desc(label)))) +
     geom_vline(xintercept = vline, linetype = "dashed", linewidth = 0.5, alpha = 0.5) +
-    geom_errorbarh(aes(xmin = low, xmax = up), height = .2, na.rm = TRUE) +
+    geom_errorbar(aes(xmin = low, xmax = up), width = .2, orientation = "y", na.rm = TRUE) +
     geom_point(aes(x = mean),
       shape = point.shape, size = point.size,
       fill = "midnightblue", color = "midnightblue"
@@ -120,12 +136,12 @@ forest_SUCRA_plot <- function(
     ggtitle(paste0("Compared with ", bmt$ref.treatment$description)) + # "Compared with iNPH(bid)"
     ylab(NULL) +
     xlab(x.lab) +
-    xlim(x1, x2) +
-    theme_tufte() +
+    coord_cartesian(xlim = c(x1, x2)) + ## zoom without dropping data (xlim() removes points/CIs outside the range)
+    theme_tufte(base_family = tufte.family) +
     theme(
-      text = element_text(size = title.size), # family = font.family),
-      plot.title = element_text(hjust = 0, size = title.size)
-    ) # , family = font.family)) #20
+      text = element_text(size = title.size, family = font.family),
+      plot.title = element_text(hjust = 0, size = title.size, family = font.family)
+    )
 
 
   tab_base <- ggplot(df, aes(y = label)) +
@@ -138,11 +154,13 @@ forest_SUCRA_plot <- function(
         x = 1,
         label = paste0(round(mean, digits), " (", round(low, digits), ", ", round(up, digits), ")")
       ),
-      size = table.text.size
-    ) + # , family = font.family)+
+      size = table.text.size,
+      family = geom.family
+    ) +
     ggtitle(tab.title) +
     theme(
-      plot.title = element_text(hjust = 0.5, size = title.size), # family = font.family), ## centering title on text
+      text = element_text(family = font.family),
+      plot.title = element_text(hjust = 0.5, size = title.size, family = font.family), ## centering title on text
       axis.text.x = element_text(color = "white"), ## need text to be printed so it stays aligned with figure but white so it's invisible
       axis.line = element_blank(),
       axis.text.y = element_blank(),
@@ -163,13 +181,13 @@ forest_SUCRA_plot <- function(
     ylim(0, 1) +
     ylab("") +
     xlab("") +
-    theme_tufte() +
+    theme_tufte(base_family = tufte.family) +
     ggtitle("SUCRA") +
     theme(
       axis.ticks.x = element_blank(),
       axis.text.x = element_blank(),
       axis.title.x = element_blank(),
-      plot.title = element_text(hjust = 0, size = title.size) # , family = font.family)
+      plot.title = element_text(hjust = 0, size = title.size, family = font.family)
     ) +
     xlim(0, 1) +
     geom_text_repel(
@@ -177,7 +195,7 @@ forest_SUCRA_plot <- function(
       direction = "y",
       hjust = 0,
       segment.size = 0.2,
-      # family=font.family,
+      family = geom.family,
       size = sucra.text.size
     )
 

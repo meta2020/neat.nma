@@ -22,12 +22,13 @@ importFrom(gemtc,
 importFrom(ggplot2,
   aes,
   annotate,
+  coord_cartesian,
   coord_flip,
   element_blank,
   element_rect,
   element_text,
   geom_bar,
-  geom_errorbarh,
+  geom_errorbar,
   geom_point,
   geom_polygon,
   geom_segment,
@@ -52,6 +53,7 @@ importFrom(ggplot2,
 importFrom(ggrepel,geom_text_repel)
 importFrom(ggthemes,theme_tufte)
 importFrom(gridExtra,grid.arrange)
+importFrom(gridGraphics,echoGrob)
 importFrom(igraph,
   E,
   V,

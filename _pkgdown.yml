@@ -1,0 +1,32 @@
+url: https://meta2020.github.io/net.meta/
+
+template:
+  bootstrap: 5
+
+reference:
+  - title: Models
+    desc: Fit frequentist and Bayesian network meta-analyses.
+    contents:
+      - model_netmeta
+      - model_gemtc
+      - SUCRA
+
+  - title: Contribution matrix and GRADE
+    desc: Study contributions to each network estimate and confidence ratings.
+    contents:
+      - studyCM_matrix
+      - GRADE_table
+
+  - title: Plots
+    contents:
+      - forest_table_plot
+      - forest_SUCRA_plot
+      - net_score_plot
+      - funnel_plot
+      - RoB_plot
+      - GRADE_plot
+
+  - title: Data
+    contents:
+      - dat_d
+      - assess

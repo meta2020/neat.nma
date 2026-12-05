@@ -1,6 +1,8 @@
-pandoc: 2.11.4
-pkgdown: 1.6.1
+pandoc: '3.10'
+pkgdown: 2.2.1
 pkgdown_sha: ~
 articles: {}
-last_built: 2021-03-24T01:42Z
-
+last_built: 2026-12-05T03:13Z
+urls:
+  reference: https://meta2020.github.io/net.meta/reference
+  article: https://meta2020.github.io/net.meta/articles

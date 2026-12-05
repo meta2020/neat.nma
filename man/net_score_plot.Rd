@@ -15,7 +15,7 @@ net_score_plot(
   sucra.text.size,
   pos = 0.5,
   labels = "",
-  font.family = c("Helvetica", "Times New Roman"),
+  font.family = NULL,
   net.scale = 1.1,
   plot.scale = 0.7
 )
@@ -41,7 +41,16 @@ net_score_plot(
 
 \item{labels}{label of the whole plots}
 
-\item{font.family}{"Helvetica" or "Times New Roman"}
+\item{font.family}{font family for all text in the plot, e.g. "serif",
+"sans", "mono", or a system font such as "Times New Roman" or "Arial".
+NULL (default) keeps the defaults.
+The generic names "serif", "sans" and "mono" work on every graphics
+device. A system font name works with the ragg devices
+(\code{ragg::agg_png()}, or Graphics > Backend: AGG in RStudio); on
+the default Windows device register it first, e.g.
+\code{windowsFonts("Times New Roman" = windowsFont("Times New Roman"))},
+and for \code{pdf()} use \code{cairo_pdf()} instead.
+The network graph is drawn with base graphics; there NULL means "sans".}
 
 \item{net.scale}{the scaled size of the net plot}
 
@@ -86,7 +95,7 @@ nmt1 <- model_netmeta(
 
 # View(nmt1)
 
-p <- net_score_plot(
+net_score_plot(
   nmt1, sucra1,
   lab = trt1$description,
   scl = 1.1, ofs = 0,
@@ -94,7 +103,7 @@ p <- net_score_plot(
   pos = 0.5,
   title.size = 10,
   sucra.text.size = 4,
-  font.family = "Helvetica",
+  font.family = "sans",
   labels = ""
 )
 

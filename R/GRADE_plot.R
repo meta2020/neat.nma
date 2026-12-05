@@ -10,7 +10,15 @@
 #' @param RESULT GRADE matrix result
 #' @param font.size font size
 #' @param lab.size text size
-#' @param font.family "Helvetica" or "Times New Roman"
+#' @param font.family font family for all text in the plot, e.g. "serif",
+#' "sans", "mono", or a system font such as "Times New Roman" or "Arial".
+#' NULL (default) keeps the defaults.
+#' The generic names "serif", "sans" and "mono" work on every graphics
+#' device. A system font name works with the ragg devices
+#' (\code{ragg::agg_png()}, or Graphics > Backend: AGG in RStudio); on
+#' the default Windows device register it first, e.g.
+#' \code{windowsFonts("Times New Roman" = windowsFont("Times New Roman"))},
+#' and for \code{pdf()} use \code{cairo_pdf()} instead.
 #'
 #' @export
 #' @examples
@@ -61,15 +69,19 @@
 #'   model = "Bayes"
 #' )
 #'
-#' GRADE_plot(RESULT.B1, font.size = 4, lab.size = 12, font.family = "Helvetica")
+#' GRADE_plot(RESULT.B1, font.size = 4, lab.size = 12, font.family = "sans")
 #'
 GRADE_plot <- function(
   RESULT, ## result from grades.RData
   font.size,
   lab.size,
-  font.family = c("Helvetica", "Times New Roman")
+  font.family = NULL
 ) {
-  font.family <- match.arg(font.family)
+  ## font family
+  ## - theme text: NULL inherits from the base theme
+  ## - geom text: "" is the device default (a NULL family is not accepted)
+  tufte.family <- if (is.null(font.family)) "serif" else font.family
+  geom.family <- if (is.null(font.family)) "" else font.family
 
   RESULT <- RESULT$GRADE
   RESULT$group <- factor(rownames(RESULT), levels = rownames(RESULT))
@@ -94,11 +106,11 @@ GRADE_plot <- function(
     aes(x = variable, y = group, fill = value)
   ) +
     geom_tile(colour = "white", linewidth = 1, stat = "identity", linejoin = "round") + # rectangles for each correlation
-    geom_text(aes(label = value), size = font.size, family = font.family) +
-    theme_tufte() +
+    geom_text(aes(label = value), size = font.size, family = geom.family) +
+    theme_tufte(base_family = tufte.family) +
     theme(
-      axis.text.x = element_text(angle = 0, face = "bold", color = "black", size = lab.size),
-      axis.text.y = element_text(angle = 0, color = "black", size = lab.size),
+      axis.text.x = element_text(angle = 0, face = "bold", color = "black", size = lab.size, family = font.family),
+      axis.text.y = element_text(angle = 0, color = "black", size = lab.size, family = font.family),
       axis.title.x = element_blank(),
       axis.title.y = element_blank(),
       # plot.margin = unit(c(3, 1, 0, 0), "mm"),

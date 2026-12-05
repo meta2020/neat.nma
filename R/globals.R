@@ -4,5 +4,6 @@ utils::globalVariables(
     "geom_vline", "par", "plot_grid", "recordPlot", "theme",
     "theme_tufte", "treatment", "low", "up", "label", "point_est",
     "TE.adj", "seTE", "x", "y", "comparison", ".special.characters",
-    "variable", "value"))
+    "variable", "value", "group", "mean2", "low2", "up2", "low3", "up3",
+    "rob.ind", "sucra"))
 

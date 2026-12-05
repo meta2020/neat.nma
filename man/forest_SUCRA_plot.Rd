@@ -46,7 +46,16 @@ forest_SUCRA_plot(
 
 \item{labels}{label od the whole plot}
 
-\item{font.family}{"Helvetica" or "Times New Roman"}
+\item{font.family}{font family for all text in the plot, e.g. "serif",
+"sans", "mono", or a system font such as "Times New Roman" or "Arial".
+NULL (default) keeps the defaults (serif from \code{theme_tufte()} for
+axes and titles, the device default for the table and SUCRA labels).
+The generic names "serif", "sans" and "mono" work on every graphics
+device. A system font name works with the ragg devices
+(\code{ragg::agg_png()}, or Graphics > Backend: AGG in RStudio); on
+the default Windows device register it first, e.g.
+\code{windowsFonts("Times New Roman" = windowsFont("Times New Roman"))},
+and for \code{pdf()} use \code{cairo_pdf()} instead.}
 
 \item{plot.scale}{the scaled size of the whole plot}
 }
@@ -86,7 +95,7 @@ forest_SUCRA_plot(
   table.text.size = 4,
   sucra.text.size = 4,
   labels = "Title",
-  font.family = NULL,
+  font.family = "sans",
   plot.scale = 0.9
 )
 

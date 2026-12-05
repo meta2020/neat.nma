@@ -4,138 +4,524 @@
 <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
 <meta charset="utf-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <title>The Functions for Network Meta Analysis • net.meta</title>
-<!-- jquery --><script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.4.1/jquery.min.js" integrity="sha256-CSXorXvZcTkaix6Yvo6HppcZGetbYMGWSFlBw8HfCJo=" crossorigin="anonymous"></script><!-- Bootstrap --><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.4.1/css/bootstrap.min.css" integrity="sha256-bZLfwXAP04zRMK2BjiO8iu9pf4FbLqX6zitd+tIvLhE=" crossorigin="anonymous">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.4.1/js/bootstrap.min.js" integrity="sha256-nuL8/2cJ5NDSSwnKD8VqreErSWHtnEP9E7AySL+1ev4=" crossorigin="anonymous"></script><!-- bootstrap-toc --><link rel="stylesheet" href="bootstrap-toc.css">
-<script src="bootstrap-toc.js"></script><!-- Font Awesome icons --><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.12.1/css/all.min.css" integrity="sha256-mmgLkCYLUQbXn0B1SRqzHar6dCnv9oZFPEC1g1cwlkk=" crossorigin="anonymous">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.12.1/css/v4-shims.min.css" integrity="sha256-wZjR52fzng1pJHwx4aV2AO3yyTOXrcDW7jBpJtTwVxw=" crossorigin="anonymous">
-<!-- clipboard.js --><script src="https://cdnjs.cloudflare.com/ajax/libs/clipboard.js/2.0.6/clipboard.min.js" integrity="sha256-inc5kl9MA1hkeYUt+EC3BhlIgyp/2jDIyBLS6k3UxPI=" crossorigin="anonymous"></script><!-- headroom.js --><script src="https://cdnjs.cloudflare.com/ajax/libs/headroom/0.11.0/headroom.min.js" integrity="sha256-AsUX4SJE1+yuDu5+mAVzJbuYNPHj/WroHuZ8Ir/CkE0=" crossorigin="anonymous"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/headroom/0.11.0/jQuery.headroom.min.js" integrity="sha256-ZX/yNShbjqsohH1k95liqY9Gd8uOiE1S4vZc+9KQ1K4=" crossorigin="anonymous"></script><!-- pkgdown --><link href="pkgdown.css" rel="stylesheet">
-<script src="pkgdown.js"></script><meta property="og:title" content="The Functions for Network Meta Analysis">
+<script src="deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<link href="deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
+<script src="deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
+<link href="deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
+<script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><meta property="og:title" content="The Functions for Network Meta Analysis">
+<meta name="description" content="This package synthesized bayesian and frequentist network meta-analysis methods, including useful plots and tables.">
 <meta property="og:description" content="This package synthesized bayesian and frequentist network meta-analysis methods, including useful plots and tables.">
-<!-- mathjax --><script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/MathJax.js" integrity="sha256-nvJJv9wWKEm88qvoQl9ekL2J+k/RWIsaSScxxlsrv8k=" crossorigin="anonymous"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/config/TeX-AMS-MML_HTMLorMML.js" integrity="sha256-84DKXVJXs0/F8OTMzX4UR909+jtl4G7SPypPavF+GfA=" crossorigin="anonymous"></script><!--[if lt IE 9]>
-<script src="https://oss.maxcdn.com/html5shiv/3.7.3/html5shiv.min.js"></script>
-<script src="https://oss.maxcdn.com/respond/1.4.2/respond.min.js"></script>
-<![endif]-->
 </head>
-<body data-spy="scroll" data-target="#toc">
-    <div class="container template-home">
-      <header><div class="navbar navbar-default navbar-fixed-top" role="navigation">
-  <div class="container">
-    <div class="navbar-header">
-      <button type="button" class="navbar-toggle collapsed" data-toggle="collapse" data-target="#navbar" aria-expanded="false">
-        <span class="sr-only">Toggle navigation</span>
-        <span class="icon-bar"></span>
-        <span class="icon-bar"></span>
-        <span class="icon-bar"></span>
-      </button>
-      <span class="navbar-brand">
-        <a class="navbar-link" href="index.html">net.meta</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="Released version">0.1.0</span>
-      </span>
-    </div>
+<body>
+    <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
-    <div id="navbar" class="navbar-collapse collapse">
-      <ul class="nav navbar-nav">
-<li>
-  <a href="index.html">
-    <span class="fas fa-home fa-lg"></span>
-     
-  </a>
-</li>
-<li>
-  <a href="reference/index.html">Reference</a>
-</li>
-<li>
-  <a href="news/index.html">Changelog</a>
-</li>
+
+    <nav class="navbar navbar-expand-lg fixed-top bg-light" data-bs-theme="light" aria-label="Site navigation"><div class="container">
+
+    <a class="navbar-brand me-2" href="index.html">net.meta</a>
+
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0</small>
+
+
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div id="navbar" class="collapse navbar-collapse ms-3">
+      <ul class="navbar-nav me-auto">
+<li class="nav-item"><a class="nav-link" href="reference/index.html">Reference</a></li>
+<li class="nav-item"><a class="nav-link" href="news/index.html">Changelog</a></li>
       </ul>
-<ul class="nav navbar-nav navbar-right">
-<li>
-  <a href="https://github.com/meta2020/net.meta/">
-    <span class="fab fa-github fa-lg"></span>
-     
-  </a>
-</li>
+<ul class="navbar-nav">
+<li class="nav-item"><form class="form-inline" role="search">
+ <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="search.json">
+</form></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/meta2020/net.meta/" aria-label="GitHub"><span class="fa fab fa-github fa-lg"></span></a></li>
       </ul>
 </div>
-<!--/.nav-collapse -->
+
+
   </div>
-<!--/.container -->
-</div>
-<!--/.navbar -->
-
-      
-
-      </header><div class="row">
-  <div class="contents col-md-9">
-<div id="netmeta" class="section level1">
-<div class="page-header"><h1 class="hasAnchor">
-<a href="#netmeta" class="anchor"></a>net.meta</h1></div>
+</nav><div class="container template-home">
+<div class="row">
+  <main id="main" class="col-md-9"><div class="section level1">
+<div class="page-header"><h1 id="netmeta">net.meta<a class="anchor" aria-label="anchor" href="#netmeta"></a>
+</h1></div>
 <!-- badges: start -->
 <!-- badges: end -->
-<p>The goal of net.meta is to …</p>
-<div id="installation" class="section level2">
-<h2 class="hasAnchor">
-<a href="#installation" class="anchor"></a>Installation</h2>
-<p>(No yet) You can install the released version of net.meta from <a href="https://CRAN.R-project.org">CRAN</a> with:</p>
-<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="do">## install.packages("net.meta")</span></span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>remotes<span class="sc">::</span><span class="fu">install_github</span>(“meta2020<span class="sc">/</span>net.meta”, <span class="at">upgrade =</span> <span class="cn">FALSE</span>)</span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(net.meta)</span></code></pre></div>
+<p><strong>net.meta</strong> is a set of wrappers and plotting tools for network meta-analysis (NMA). It fits the same network with</p>
+<ul>
+<li>a <strong>frequentist</strong> model (wrapper of <code><a href="https://rdrr.io/pkg/netmeta/man/netmeta.html" class="external-link">netmeta::netmeta()</a></code>), and</li>
+<li>a <strong>Bayesian</strong> model (wrapper of <code><a href="https://rdrr.io/pkg/gemtc/man/mtc.run.html" class="external-link">gemtc::mtc.run()</a></code>, via JAGS),</li>
+</ul>
+<p>and turns the results into publication-ready output: forest plots with effect tables, forest plots with SUCRA, a network graph coloured by SUCRA, comparison-adjusted funnel plots, study-contribution matrices, risk-of-bias bar charts, and a CINeMA/GRADE-type certainty table and plot.</p>
+<table class="table">
+<colgroup>
+<col width="56%">
+<col width="43%">
+</colgroup>
+<thead><tr>
+<th>Step</th>
+<th>Function</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>Frequentist NMA</td>
+<td><code><a href="reference/model_netmeta.html">model_netmeta()</a></code></td>
+</tr>
+<tr>
+<td>Bayesian NMA</td>
+<td><code><a href="reference/model_gemtc.html">model_gemtc()</a></code></td>
+</tr>
+<tr>
+<td>Ranking (Bayesian)</td>
+<td><code><a href="reference/SUCRA.html">SUCRA()</a></code></td>
+</tr>
+<tr>
+<td>Forest plot + effect table</td>
+<td><code><a href="reference/forest_table_plot.html">forest_table_plot()</a></code></td>
+</tr>
+<tr>
+<td>Forest plot + SUCRA</td>
+<td><code><a href="reference/forest_SUCRA_plot.html">forest_SUCRA_plot()</a></code></td>
+</tr>
+<tr>
+<td>Network graph + SUCRA</td>
+<td><code><a href="reference/net_score_plot.html">net_score_plot()</a></code></td>
+</tr>
+<tr>
+<td>Comparison-adjusted funnel plot</td>
+<td><code><a href="reference/funnel_plot.html">funnel_plot()</a></code></td>
+</tr>
+<tr>
+<td>Study contribution matrix</td>
+<td><code><a href="reference/studyCM_matrix.html">studyCM_matrix()</a></code></td>
+</tr>
+<tr>
+<td>Risk of bias / indirectness by comparison</td>
+<td><code><a href="reference/RoB_plot.html">RoB_plot()</a></code></td>
+</tr>
+<tr>
+<td>Certainty of evidence</td>
+<td>
+<code><a href="reference/GRADE_table.html">GRADE_table()</a></code>, <code><a href="reference/GRADE_plot.html">GRADE_plot()</a></code>
+</td>
+</tr>
+</tbody>
+</table>
+<div class="section level2">
+<h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
+</h2>
+<p>The package is not on CRAN. Install the development version from GitHub:</p>
+<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># install.packages("remotes")</span></span>
+<span><span class="fu">remotes</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span><span class="st">"meta2020/net.meta"</span>, upgrade <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
+<p>The Bayesian model needs <a href="https://mcmc-jags.sourceforge.io/" class="external-link">JAGS</a> (&gt;= 4.0) installed on your computer; the R packages <code>gemtc</code> and <code>rjags</code> are installed automatically.</p>
 </div>
-<div id="example" class="section level2">
-<h2 class="hasAnchor">
-<a href="#example" class="anchor"></a>Example</h2>
-<p>This is a basic example which shows you how to solve a common problem:</p>
+<div class="section level2">
+<h2 id="example-data">Example data<a class="anchor" aria-label="anchor" href="#example-data"></a>
+</h2>
+<p>The package ships with an example network, <code>dat_d</code>, of 17 two-arm studies comparing 9 treatments (A–I) on a time-to-event outcome (number of events and exposure time per arm), and <code>assess</code>, the study-level risk-of-bias (<code>ROB</code>) and indirectness (<code>IND</code>) judgements for the same 17 studies (1 = low / no concerns, 2 = some concerns, 3 = high / major concerns).</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/meta2020/net.meta">net.meta</a></span><span class="op">)</span>
-<span class="co">## basic example code</span></code></pre></div>
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/meta2020/net.meta" class="external-link">net.meta</a></span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">dat_d</span><span class="op">)</span></span>
+<span><span class="va">ldt1</span> <span class="op">&lt;-</span> <span class="va">dat_d</span><span class="op">$</span><span class="va">ldt1</span>   <span class="co"># arm-level data, long format</span></span>
+<span><span class="va">trt1</span> <span class="op">&lt;-</span> <span class="va">dat_d</span><span class="op">$</span><span class="va">trt1</span>   <span class="co"># treatment ids and labels</span></span>
+<span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">ldt1</span><span class="op">)</span></span>
+<span><span class="co">#&gt;   study treatment responders exposure</span></span>
+<span><span class="co">#&gt; 1 Ful20         E        114       35</span></span>
+<span><span class="co">#&gt; 2 Ful20         H        131       35</span></span>
+<span><span class="co">#&gt; 3 Ras20         E         29       94</span></span>
+<span><span class="co">#&gt; 4 Ras20         I         20       94</span></span>
+<span><span class="co">#&gt; 5 Rat20         E         10      121</span></span>
+<span><span class="co">#&gt; 6 Rat20         I         21      124</span></span>
+<span><span class="va">trt1</span></span>
+<span><span class="co">#&gt;   id description</span></span>
+<span><span class="co">#&gt; 1  A          AA</span></span>
+<span><span class="co">#&gt; 2  B          BB</span></span>
+<span><span class="co">#&gt; 3  C          CC</span></span>
+<span><span class="co">#&gt; 4  D          DD</span></span>
+<span><span class="co">#&gt; 5  E          EE</span></span>
+<span><span class="co">#&gt; 6  F          FF</span></span>
+<span><span class="co">#&gt; 7  G          GG</span></span>
+<span><span class="co">#&gt; 8  H          HH</span></span>
+<span><span class="co">#&gt; 9  I          II</span></span>
+<span></span>
+<span><span class="co">## keep the treatment and study order as given</span></span>
+<span><span class="va">trt1</span><span class="op">$</span><span class="va">description</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">trt1</span><span class="op">$</span><span class="va">description</span>, <span class="va">trt1</span><span class="op">$</span><span class="va">description</span><span class="op">)</span></span>
+<span><span class="va">ldt1</span><span class="op">$</span><span class="va">study</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">ldt1</span><span class="op">$</span><span class="va">study</span>, <span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="va">ldt1</span><span class="op">$</span><span class="va">study</span><span class="op">)</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">assess</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">assess</span><span class="op">)</span></span>
+<span><span class="co">#&gt;   order study ROB IND</span></span>
+<span><span class="co">#&gt; 1     1 Ful20   3   1</span></span>
+<span><span class="co">#&gt; 2     2 Ras20   2   1</span></span>
+<span><span class="co">#&gt; 3     3 Rat20   2   1</span></span>
+<span><span class="co">#&gt; 4     4 Rus20   2   1</span></span>
+<span><span class="co">#&gt; 5     5 Bar20   2   1</span></span>
+<span><span class="co">#&gt; 6     6 Hel20   3   1</span></span></code></pre></div>
+<p>The outcome is analysed as a hazard ratio (<code>outcome = "HR"</code>); the reference treatment is <code>A</code>. For mean differences use <code>outcome = "MD"</code> (columns <code>n</code>, <code>mean</code>, <code>sd</code>), and for risk ratios <code>outcome = "RR"</code> (columns <code>responders</code>, <code>n</code>).</p>
 </div>
+<div class="section level2">
+<h2 id="id_1-frequentist-network-meta-analysis">1. Frequentist network meta-analysis<a class="anchor" aria-label="anchor" href="#id_1-frequentist-network-meta-analysis"></a>
+</h2>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">nmt1</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/model_netmeta.html">model_netmeta</a></span><span class="op">(</span></span>
+<span>  long.data     <span class="op">=</span> <span class="va">ldt1</span>,</span>
+<span>  treatment     <span class="op">=</span> <span class="va">ldt1</span><span class="op">$</span><span class="va">treatment</span>,</span>
+<span>  id.treatments <span class="op">=</span> <span class="va">trt1</span>,</span>
+<span>  reference     <span class="op">=</span> <span class="st">"A"</span>,</span>
+<span>  outcome       <span class="op">=</span> <span class="st">"HR"</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="co">## random-effects estimates vs the reference (HR, 95% CI)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span></span>
+<span>  HR    <span class="op">=</span> <span class="va">nmt1</span><span class="op">$</span><span class="va">TE.random</span><span class="op">[</span>, <span class="st">"A"</span><span class="op">]</span>,</span>
+<span>  lower <span class="op">=</span> <span class="va">nmt1</span><span class="op">$</span><span class="va">lower.random</span><span class="op">[</span>, <span class="st">"A"</span><span class="op">]</span>,</span>
+<span>  upper <span class="op">=</span> <span class="va">nmt1</span><span class="op">$</span><span class="va">upper.random</span><span class="op">[</span>, <span class="st">"A"</span><span class="op">]</span></span>
+<span><span class="op">)</span><span class="op">)</span>, <span class="fl">2</span><span class="op">)</span></span>
+<span><span class="co">#&gt;     HR lower upper</span></span>
+<span><span class="co">#&gt; A 1.00  1.00  1.00</span></span>
+<span><span class="co">#&gt; B 1.11  0.66  1.87</span></span>
+<span><span class="co">#&gt; C 4.87  1.05 22.70</span></span>
+<span><span class="co">#&gt; D 2.87  0.63 13.00</span></span>
+<span><span class="co">#&gt; E 2.72  0.72 10.26</span></span>
+<span><span class="co">#&gt; F 2.60  0.58 11.62</span></span>
+<span><span class="co">#&gt; G 3.45  0.48 24.87</span></span>
+<span><span class="co">#&gt; H 3.13  0.59 16.54</span></span>
+<span><span class="co">#&gt; I 4.62  1.03 20.71</span></span>
+<span></span>
+<span><span class="co">## heterogeneity and inconsistency</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>tau2 <span class="op">=</span> <span class="va">nmt1</span><span class="op">$</span><span class="va">tau2</span>, I2 <span class="op">=</span> <span class="va">nmt1</span><span class="op">$</span><span class="va">I2</span>, Q <span class="op">=</span> <span class="va">nmt1</span><span class="op">$</span><span class="va">Q</span>, p.Q <span class="op">=</span> <span class="va">nmt1</span><span class="op">$</span><span class="va">pval.Q</span><span class="op">)</span></span>
+<span><span class="co">#&gt;         tau2           I2            Q          p.Q </span></span>
+<span><span class="co">#&gt; 2.468372e-01 7.772396e-01 4.040216e+01 6.423927e-06</span></span></code></pre></div>
+<p>All eight treatments have a hazard ratio above 1 compared with A, i.e. more events than A; the 95% confidence interval excludes 1 only for C and I. Between-study heterogeneity is substantial (I² = 78%, τ² = 0.25), so the random-effects estimates are used throughout.</p>
 </div>
-  </div>
-
-  <div class="col-md-3 hidden-xs hidden-sm" id="pkgdown-sidebar">
-    <div class="links">
-<h2>Links</h2>
-<ul class="list-unstyled">
-<li>Browse source code at <br><a href="https://github.com/meta2020/net.meta/">https://​github.com/​meta2020/​net.meta/​</a>
+<div class="section level2">
+<h2 id="id_2-bayesian-network-meta-analysis">2. Bayesian network meta-analysis<a class="anchor" aria-label="anchor" href="#id_2-bayesian-network-meta-analysis"></a>
+</h2>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
+<span><span class="va">bmt1</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/model_gemtc.html">model_gemtc</a></span><span class="op">(</span></span>
+<span>  long.data     <span class="op">=</span> <span class="va">ldt1</span>,</span>
+<span>  id.treatments <span class="op">=</span> <span class="va">trt1</span>,</span>
+<span>  reference     <span class="op">=</span> <span class="st">"A"</span>,</span>
+<span>  outcome       <span class="op">=</span> <span class="st">"HR"</span>,</span>
+<span>  mtc.n.adapt <span class="op">=</span> <span class="fl">5000</span>, mtc.n.iter <span class="op">=</span> <span class="fl">10000</span>, mtc.thin <span class="op">=</span> <span class="fl">20</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co">## posterior HR (95% credible interval) vs the reference</span></span>
+<span><span class="va">re</span> <span class="op">&lt;-</span> <span class="va">bmt1</span><span class="op">$</span><span class="va">relative.effect</span><span class="op">$</span><span class="va">summaries</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span></span>
+<span>  HR    <span class="op">=</span> <span class="va">re</span><span class="op">$</span><span class="va">statistics</span><span class="op">[</span>, <span class="st">"Mean"</span><span class="op">]</span>,</span>
+<span>  lower <span class="op">=</span> <span class="va">re</span><span class="op">$</span><span class="va">quantiles</span><span class="op">[</span>, <span class="st">"2.5%"</span><span class="op">]</span>,</span>
+<span>  upper <span class="op">=</span> <span class="va">re</span><span class="op">$</span><span class="va">quantiles</span><span class="op">[</span>, <span class="st">"97.5%"</span><span class="op">]</span></span>
+<span><span class="op">)</span><span class="op">)</span>, <span class="fl">2</span><span class="op">)</span></span>
+<span><span class="co">#&gt;         HR lower upper</span></span>
+<span><span class="co">#&gt; d.A.B 1.13  0.63  2.09</span></span>
+<span><span class="co">#&gt; d.A.C 5.22  0.97 30.30</span></span>
+<span><span class="co">#&gt; d.A.D 3.15  0.60 17.46</span></span>
+<span><span class="co">#&gt; d.A.E 2.92  0.64 12.03</span></span>
+<span><span class="co">#&gt; d.A.F 2.82  0.53 15.44</span></span>
+<span><span class="co">#&gt; d.A.G 3.71  0.38 37.13</span></span>
+<span><span class="co">#&gt; d.A.H 3.38  0.50 21.46</span></span>
+<span><span class="co">#&gt; d.A.I 5.08  0.91 25.71</span></span>
+<span></span>
+<span><span class="co">## treatment ranking (SUCRA)</span></span>
+<span><span class="va">sucra1</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/SUCRA.html">SUCRA</a></span><span class="op">(</span><span class="va">bmt1</span><span class="op">)</span></span>
+<span><span class="va">sucra1</span></span>
+<span><span class="co">#&gt;   id treatment sucra</span></span>
+<span><span class="co">#&gt; 1  A        AA 0.894</span></span>
+<span><span class="co">#&gt; 2  B        BB 0.845</span></span>
+<span><span class="co">#&gt; 3  C        CC 0.196</span></span>
+<span><span class="co">#&gt; 4  D        DD 0.472</span></span>
+<span><span class="co">#&gt; 5  E        EE 0.531</span></span>
+<span><span class="co">#&gt; 6  F        FF 0.549</span></span>
+<span><span class="co">#&gt; 7  G        GG 0.390</span></span>
+<span><span class="co">#&gt; 8  H        HH 0.433</span></span>
+<span><span class="co">#&gt; 9  I        II 0.190</span></span></code></pre></div>
+<p>The Bayesian posterior estimates are close to the frequentist ones (MCMC results vary slightly from run to run). With lower hazard being better, AA ranks first (SUCRA = 0.894), followed by BB, while II and CC rank last.</p>
+</div>
+<div class="section level2">
+<h2 id="id_3-forest-plots">3. Forest plots<a class="anchor" aria-label="anchor" href="#id_3-forest-plots"></a>
+</h2>
+<p>Bayesian (B.HR, 95% credible interval) and frequentist (F.HR, 95% confidence interval; 95% prediction interval in blue) estimates side by side:</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="reference/forest_table_plot.html">forest_table_plot</a></span><span class="op">(</span></span>
+<span>  type  <span class="op">=</span> <span class="st">"all"</span>,</span>
+<span>  bmt   <span class="op">=</span> <span class="va">bmt1</span>,</span>
+<span>  nmt   <span class="op">=</span> <span class="va">nmt1</span>,</span>
+<span>  x.lab <span class="op">=</span> <span class="st">"Hazard ratio vs AA"</span>,</span>
+<span>  x1 <span class="op">=</span> <span class="fl">0</span>, x2 <span class="op">=</span> <span class="fl">50</span>,</span>
+<span>  title.size <span class="op">=</span> <span class="fl">12</span>, text.size <span class="op">=</span> <span class="fl">4</span>, digits <span class="op">=</span> <span class="fl">2</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<p><img src="reference/figures/README-forest-all-1.png" alt="" width="100%"></p>
+<p>Bayesian estimates with SUCRA:</p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="reference/forest_SUCRA_plot.html">forest_SUCRA_plot</a></span><span class="op">(</span></span>
+<span>  bmt   <span class="op">=</span> <span class="va">bmt1</span>,</span>
+<span>  sucra <span class="op">=</span> <span class="va">sucra1</span>,</span>
+<span>  x.lab <span class="op">=</span> <span class="st">"Hazard ratio vs AA"</span>,</span>
+<span>  x1 <span class="op">=</span> <span class="fl">0</span>, x2 <span class="op">=</span> <span class="fl">40</span>,</span>
+<span>  digits <span class="op">=</span> <span class="fl">2</span>,</span>
+<span>  title.size <span class="op">=</span> <span class="fl">12</span>, table.text.size <span class="op">=</span> <span class="fl">4</span>, sucra.text.size <span class="op">=</span> <span class="fl">4</span>,</span>
+<span>  labels <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  plot.scale <span class="op">=</span> <span class="fl">0.9</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<p><img src="reference/figures/README-forest-sucra-1.png" alt="" width="100%"></p>
+</div>
+<div class="section level2">
+<h2 id="id_4-network-graph-with-sucra">4. Network graph with SUCRA<a class="anchor" aria-label="anchor" href="#id_4-network-graph-with-sucra"></a>
+</h2>
+<p>Node colour shows the SUCRA of each treatment; edge width is proportional to the number of studies.</p>
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="reference/net_score_plot.html">net_score_plot</a></span><span class="op">(</span></span>
+<span>  <span class="va">nmt1</span>, <span class="va">sucra1</span>,</span>
+<span>  lab <span class="op">=</span> <span class="va">trt1</span><span class="op">$</span><span class="va">description</span>,</span>
+<span>  scl <span class="op">=</span> <span class="fl">1.1</span>, ofs <span class="op">=</span> <span class="fl">0</span>,</span>
+<span>  font.size <span class="op">=</span> <span class="fl">1</span>, pos <span class="op">=</span> <span class="fl">0.5</span>,</span>
+<span>  title.size <span class="op">=</span> <span class="fl">10</span>, sucra.text.size <span class="op">=</span> <span class="fl">4</span>,</span>
+<span>  font.family <span class="op">=</span> <span class="st">"sans"</span>,</span>
+<span>  labels <span class="op">=</span> <span class="st">""</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<p><img src="reference/figures/README-net-score-1.png" alt="" width="100%"></p>
+</div>
+<div class="section level2">
+<h2 id="id_5-comparison-adjusted-funnel-plot">5. Comparison-adjusted funnel plot<a class="anchor" aria-label="anchor" href="#id_5-comparison-adjusted-funnel-plot"></a>
+</h2>
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">trt1</span><span class="op">$</span><span class="va">label</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="va">trt1</span><span class="op">$</span><span class="va">id</span>, <span class="st">"-"</span>, <span class="va">trt1</span><span class="op">$</span><span class="va">description</span><span class="op">)</span></span>
+<span><span class="va">ldt1</span><span class="op">$</span><span class="va">label</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">ldt1</span><span class="op">$</span><span class="va">treatment</span>, labels <span class="op">=</span> <span class="va">trt1</span><span class="op">$</span><span class="va">label</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">nmt.lab1</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/model_netmeta.html">model_netmeta</a></span><span class="op">(</span></span>
+<span>  long.data     <span class="op">=</span> <span class="va">ldt1</span><span class="op">[</span>, <span class="op">-</span><span class="fl">2</span><span class="op">]</span>,</span>
+<span>  treatment     <span class="op">=</span> <span class="va">ldt1</span><span class="op">$</span><span class="va">label</span>,</span>
+<span>  id.treatments <span class="op">=</span> <span class="va">trt1</span>,</span>
+<span>  reference     <span class="op">=</span> <span class="va">trt1</span><span class="op">$</span><span class="va">label</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>,</span>
+<span>  outcome       <span class="op">=</span> <span class="st">"HR"</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="reference/funnel_plot.html">funnel_plot</a></span><span class="op">(</span></span>
+<span>  <span class="va">nmt.lab1</span>,</span>
+<span>  font.size <span class="op">=</span> <span class="fl">10</span>, text.size <span class="op">=</span> <span class="fl">4</span>,</span>
+<span>  text.x.position <span class="op">=</span> <span class="fl">0</span>,</span>
+<span>  x1 <span class="op">=</span> <span class="op">-</span><span class="fl">1</span>, x2 <span class="op">=</span> <span class="fl">3</span>,</span>
+<span>  cap <span class="op">=</span> <span class="st">"HR"</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<p><img src="reference/figures/README-funnel-1.png" alt="" width="100%"></p>
+<p>The points are each study’s effect centred at its comparison-specific estimate; the shaded areas are the 95% and 99% pseudo-confidence regions. The funnel is roughly symmetric and Egger’s test shows no evidence of small-study effects.</p>
+</div>
+<div class="section level2">
+<h2 id="id_6-study-contributions-risk-of-bias-and-indirectness">6. Study contributions, risk of bias and indirectness<a class="anchor" aria-label="anchor" href="#id_6-study-contributions-risk-of-bias-and-indirectness"></a>
+</h2>
+<p>The contribution matrix gives the percentage contribution of each study to each network estimate.</p>
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">comps1</span> <span class="op">&lt;-</span> <span class="cn">NULL</span></span>
+<span><span class="kw">for</span> <span class="op">(</span><span class="va">i</span> <span class="kw">in</span> <span class="fl">1</span><span class="op">:</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">trt1</span><span class="op">$</span><span class="va">id</span><span class="op">)</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">comps1</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">comps1</span>, <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="va">trt1</span><span class="op">$</span><span class="va">id</span><span class="op">[</span><span class="va">i</span><span class="op">]</span>, <span class="st">":"</span>, <span class="va">trt1</span><span class="op">$</span><span class="va">id</span><span class="op">[</span><span class="op">-</span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="va">i</span><span class="op">)</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="va">study.CM1</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/studyCM_matrix.html">studyCM_matrix</a></span><span class="op">(</span><span class="va">comps1</span>, <span class="va">nmt1</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">study.CM1</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">6</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">8</span><span class="op">]</span>, <span class="fl">1</span><span class="op">)</span></span>
+<span><span class="co">#&gt;     Ful20 Ras20 Rat20 Rus20 Bar20 Hel20 Pie20 Her20</span></span>
+<span><span class="co">#&gt; A:B     0   0.0   0.0     0   0.0   0.0   0.0  23.9</span></span>
+<span><span class="co">#&gt; A:C     0   0.0   0.0     0   0.0   0.0  33.3   8.0</span></span>
+<span><span class="co">#&gt; A:D     0   1.2   1.0     0   2.3   4.5  30.3   7.2</span></span>
+<span><span class="co">#&gt; A:E     0   0.0   0.0     0   0.0   0.0  50.0  11.9</span></span>
+<span><span class="co">#&gt; A:F     0   3.9   3.3     0   7.1  15.3  28.8   6.9</span></span>
+<span><span class="co">#&gt; A:G    25   0.0   0.0    25   0.0   0.0  25.0   6.0</span></span></code></pre></div>
+<p>Risk of bias (top) and indirectness (bottom) of each network estimate: each bar is split by the contributing studies, coloured by their judgement (green = low, yellow = some concerns, red = high).</p>
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="reference/RoB_plot.html">RoB_plot</a></span><span class="op">(</span><span class="va">study.CM1</span>, <span class="va">assess</span><span class="op">$</span><span class="va">ROB</span>, lab.size <span class="op">=</span> <span class="fl">10</span><span class="op">)</span></span></code></pre></div>
+<p><img src="reference/figures/README-rob-1.png" alt="" width="100%"></p>
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="reference/RoB_plot.html">RoB_plot</a></span><span class="op">(</span><span class="va">study.CM1</span>, <span class="va">assess</span><span class="op">$</span><span class="va">IND</span>, lab.size <span class="op">=</span> <span class="fl">10</span><span class="op">)</span></span></code></pre></div>
+<p><img src="reference/figures/README-ind-1.png" alt="" width="100%"></p>
+</div>
+<div class="section level2">
+<h2 id="id_7-certainty-of-evidence-grade--cinema">7. Certainty of evidence (GRADE / CINeMA)<a class="anchor" aria-label="anchor" href="#id_7-certainty-of-evidence-grade--cinema"></a>
+</h2>
+<p><code><a href="reference/GRADE_table.html">GRADE_table()</a></code> rates each comparison on within-study bias, reporting bias, indirectness, imprecision, heterogeneity and incoherence. Here no comparison is suspected of reporting bias, and a hazard ratio of 1.25 is taken as the clinically important effect.</p>
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">RB.comp1</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">study.CM1</span><span class="op">)</span><span class="op">)</span>  <span class="co"># reporting bias: 1 = suspected, 0 = not</span></span>
+<span></span>
+<span><span class="va">RESULT.F1</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/GRADE_table.html">GRADE_table</a></span><span class="op">(</span></span>
+<span>  <span class="va">study.CM1</span>, bmt <span class="op">=</span> <span class="va">bmt1</span>, nmt <span class="op">=</span> <span class="va">nmt1</span>,</span>
+<span>  rob <span class="op">=</span> <span class="va">assess</span><span class="op">$</span><span class="va">ROB</span>, ind <span class="op">=</span> <span class="va">assess</span><span class="op">$</span><span class="va">IND</span>,</span>
+<span>  report.bias <span class="op">=</span> <span class="va">RB.comp1</span>,</span>
+<span>  effect.size <span class="op">=</span> <span class="st">"ratio"</span>, clinical.effect.size <span class="op">=</span> <span class="fl">1.25</span>,</span>
+<span>  model <span class="op">=</span> <span class="st">"Freq"</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">RESULT.B1</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/GRADE_table.html">GRADE_table</a></span><span class="op">(</span></span>
+<span>  <span class="va">study.CM1</span>, bmt <span class="op">=</span> <span class="va">bmt1</span>, nmt <span class="op">=</span> <span class="va">nmt1</span>,</span>
+<span>  rob <span class="op">=</span> <span class="va">assess</span><span class="op">$</span><span class="va">ROB</span>, ind <span class="op">=</span> <span class="va">assess</span><span class="op">$</span><span class="va">IND</span>,</span>
+<span>  report.bias <span class="op">=</span> <span class="va">RB.comp1</span>,</span>
+<span>  effect.size <span class="op">=</span> <span class="st">"ratio"</span>, clinical.effect.size <span class="op">=</span> <span class="fl">1.25</span>,</span>
+<span>  model <span class="op">=</span> <span class="st">"Bayes"</span></span>
+<span><span class="op">)</span></span>
+<span><span class="co">#&gt; Compiling model graph</span></span>
+<span><span class="co">#&gt;    Resolving undeclared variables</span></span>
+<span><span class="co">#&gt;    Allocating nodes</span></span>
+<span><span class="co">#&gt; Graph information:</span></span>
+<span><span class="co">#&gt;    Fully observed stochastic nodes: 34</span></span>
+<span><span class="co">#&gt;    Unobserved stochastic nodes: 44</span></span>
+<span><span class="co">#&gt;    Total graph size: 856</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Initializing model</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Compiling model graph</span></span>
+<span><span class="co">#&gt;    Resolving undeclared variables</span></span>
+<span><span class="co">#&gt;    Allocating nodes</span></span>
+<span><span class="co">#&gt; Graph information:</span></span>
+<span><span class="co">#&gt;    Fully observed stochastic nodes: 34</span></span>
+<span><span class="co">#&gt;    Unobserved stochastic nodes: 44</span></span>
+<span><span class="co">#&gt;    Total graph size: 856</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Initializing model</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Compiling model graph</span></span>
+<span><span class="co">#&gt;    Resolving undeclared variables</span></span>
+<span><span class="co">#&gt;    Allocating nodes</span></span>
+<span><span class="co">#&gt; Graph information:</span></span>
+<span><span class="co">#&gt;    Fully observed stochastic nodes: 34</span></span>
+<span><span class="co">#&gt;    Unobserved stochastic nodes: 44</span></span>
+<span><span class="co">#&gt;    Total graph size: 856</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Initializing model</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Compiling model graph</span></span>
+<span><span class="co">#&gt;    Resolving undeclared variables</span></span>
+<span><span class="co">#&gt;    Allocating nodes</span></span>
+<span><span class="co">#&gt; Graph information:</span></span>
+<span><span class="co">#&gt;    Fully observed stochastic nodes: 34</span></span>
+<span><span class="co">#&gt;    Unobserved stochastic nodes: 44</span></span>
+<span><span class="co">#&gt;    Total graph size: 856</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Initializing model</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Compiling model graph</span></span>
+<span><span class="co">#&gt;    Resolving undeclared variables</span></span>
+<span><span class="co">#&gt;    Allocating nodes</span></span>
+<span><span class="co">#&gt; Graph information:</span></span>
+<span><span class="co">#&gt;    Fully observed stochastic nodes: 34</span></span>
+<span><span class="co">#&gt;    Unobserved stochastic nodes: 44</span></span>
+<span><span class="co">#&gt;    Total graph size: 856</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Initializing model</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Compiling model graph</span></span>
+<span><span class="co">#&gt;    Resolving undeclared variables</span></span>
+<span><span class="co">#&gt;    Allocating nodes</span></span>
+<span><span class="co">#&gt; Graph information:</span></span>
+<span><span class="co">#&gt;    Fully observed stochastic nodes: 34</span></span>
+<span><span class="co">#&gt;    Unobserved stochastic nodes: 43</span></span>
+<span><span class="co">#&gt;    Total graph size: 642</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Initializing model</span></span>
+<span></span>
+<span><span class="co">## confidence ratings, frequentist and Bayesian</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span></span>
+<span>  Freq  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">RESULT.F1</span><span class="op">$</span><span class="va">GRADE</span><span class="op">[</span>, <span class="st">"Confidence rating"</span><span class="op">]</span>,</span>
+<span>                       levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"High"</span>, <span class="st">"Moderate"</span>, <span class="st">"Low"</span>, <span class="st">"Very low"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  Bayes <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">RESULT.B1</span><span class="op">$</span><span class="va">GRADE</span><span class="op">[</span>, <span class="st">"Confidence rating"</span><span class="op">]</span>,</span>
+<span>                       levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"High"</span>, <span class="st">"Moderate"</span>, <span class="st">"Low"</span>, <span class="st">"Very low"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span><span class="co">#&gt;       High Moderate Low Very low</span></span>
+<span><span class="co">#&gt; Freq     1       12  23        0</span></span>
+<span><span class="co">#&gt; Bayes    0       12  24        0</span></span>
+<span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">RESULT.F1</span><span class="op">$</span><span class="va">GRADE</span><span class="op">)</span></span>
+<span><span class="co">#&gt;     Within-study bias Reporting bias Indirectness    Imprecision Heterogeneity</span></span>
+<span><span class="co">#&gt; A:B    Major concerns     Undetected  No concerns    No concerns Some concerns</span></span>
+<span><span class="co">#&gt; A:C     Some concerns     Undetected  No concerns    No concerns   No concerns</span></span>
+<span><span class="co">#&gt; A:D     Some concerns     Undetected  No concerns    No concerns   No concerns</span></span>
+<span><span class="co">#&gt; A:E     Some concerns     Undetected  No concerns    No concerns Some concerns</span></span>
+<span><span class="co">#&gt; A:F     Some concerns     Undetected  No concerns    No concerns Some concerns</span></span>
+<span><span class="co">#&gt; A:G     Some concerns     Undetected  No concerns Major concerns   No concerns</span></span>
+<span><span class="co">#&gt;        Incoherence Confidence rating</span></span>
+<span><span class="co">#&gt; A:B Not applicable               Low</span></span>
+<span><span class="co">#&gt; A:C Not applicable          Moderate</span></span>
+<span><span class="co">#&gt; A:D Not applicable          Moderate</span></span>
+<span><span class="co">#&gt; A:E Not applicable          Moderate</span></span>
+<span><span class="co">#&gt; A:F Not applicable          Moderate</span></span>
+<span><span class="co">#&gt; A:G Not applicable               Low</span></span></code></pre></div>
+<p>Most of the 36 comparisons are rated low or moderate confidence, mainly because of within-study bias, imprecision and heterogeneity.</p>
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="reference/GRADE_plot.html">GRADE_plot</a></span><span class="op">(</span><span class="va">RESULT.F1</span>, font.size <span class="op">=</span> <span class="fl">4</span>, lab.size <span class="op">=</span> <span class="fl">12</span>, font.family <span class="op">=</span> <span class="st">"sans"</span><span class="op">)</span></span></code></pre></div>
+<p><img src="reference/figures/README-grade-plot-freq-1.png" alt="" width="100%"></p>
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="reference/GRADE_plot.html">GRADE_plot</a></span><span class="op">(</span><span class="va">RESULT.B1</span>, font.size <span class="op">=</span> <span class="fl">4</span>, lab.size <span class="op">=</span> <span class="fl">12</span>, font.family <span class="op">=</span> <span class="st">"sans"</span><span class="op">)</span></span></code></pre></div>
+<p><img src="reference/figures/README-grade-plot-bayes-1.png" alt="" width="100%"></p>
+</div>
+<div class="section level2">
+<h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>
+</h2>
+<ul>
+<li>Rücker G, et al. netmeta: Network meta-analysis using frequentist methods. R package. <a href="https://CRAN.R-project.org/package=netmeta" class="external-link uri">https://CRAN.R-project.org/package=netmeta</a>
 </li>
-<li>Report a bug at <br><a href="https://github.com/meta2020/net.meta/issues">https://​github.com/​meta2020/​net.meta/​issues</a>
+<li>van Valkenhoef G, Kuiper J. gemtc: Network meta-analysis using Bayesian methods. R package. <a href="https://CRAN.R-project.org/package=gemtc" class="external-link uri">https://CRAN.R-project.org/package=gemtc</a>
 </li>
+<li>Salanti G, Ades AE, Ioannidis JPA. Graphical methods and numerical summaries for presenting results from multiple-treatment meta-analysis. <em>J Clin Epidemiol</em> 2011;64:163–171.</li>
+<li>Nikolakopoulou A, et al. CINeMA: An approach for assessing confidence in the results of a network meta-analysis. <em>PLoS Med</em> 2020;17:e1003082.</li>
 </ul>
 </div>
+</div>
+  </main><aside class="col-md-3"><div class="links">
+<h2 data-toc-skip>Links</h2>
+<ul class="list-unstyled">
+<li><a href="https://github.com/meta2020/net.meta/" class="external-link">Browse source code</a></li>
+<li><a href="https://github.com/meta2020/net.meta/issues" class="external-link">Report a bug</a></li>
+</ul>
+</div>
+
 <div class="license">
-<h2>License</h2>
+<h2 data-toc-skip>License</h2>
 <ul class="list-unstyled">
 <li>
-<a href="https://www.r-project.org/Licenses/GPL-3">GPL-3</a> + file <a href="LICENSE-text.html">LICENSE</a>
+<a href="https://www.r-project.org/Licenses/GPL-3" class="external-link">GPL-3</a> + file <a href="LICENSE-text.html">LICENSE</a>
 </li>
 </ul>
 </div>
-<div class="developers">
-<h2>Developers</h2>
+
+
+<div class="citation">
+<h2 data-toc-skip>Citation</h2>
 <ul class="list-unstyled">
-<li>Yi <br><small class="roles"> Author, maintainer </small>  </li>
+<li><a href="authors.html#citation">Citing net.meta</a></li>
 </ul>
 </div>
 
-  </div>
+<div class="developers">
+<h2 data-toc-skip>Developers</h2>
+<ul class="list-unstyled">
+<li>Yi <br><small class="roles"> Author, maintainer </small>   </li>
+</ul>
 </div>
 
 
-      <footer><div class="copyright">
+
+  </aside>
+</div>
+
+
+    <footer><div class="pkgdown-footer-left">
   <p>Developed by Yi.</p>
 </div>
 
-<div class="pkgdown">
-  <p>Site built with <a href="https://pkgdown.r-lib.org/">pkgdown</a> 1.6.1.</p>
+<div class="pkgdown-footer-right">
+  <p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.2.1.</p>
 </div>
 
-      </footer>
+    </footer>
 </div>
 
-  
+
+
 
 
   </body>

@@ -4,12 +4,7 @@
 \alias{GRADE_plot}
 \title{GRADE plot}
 \usage{
-GRADE_plot(
-  RESULT,
-  font.size,
-  lab.size,
-  font.family = c("Helvetica", "Times New Roman")
-)
+GRADE_plot(RESULT, font.size, lab.size, font.family = NULL)
 }
 \arguments{
 \item{RESULT}{GRADE matrix result}
@@ -18,7 +13,15 @@ GRADE_plot(
 
 \item{lab.size}{text size}
 
-\item{font.family}{"Helvetica" or "Times New Roman"}
+\item{font.family}{font family for all text in the plot, e.g. "serif",
+"sans", "mono", or a system font such as "Times New Roman" or "Arial".
+NULL (default) keeps the defaults.
+The generic names "serif", "sans" and "mono" work on every graphics
+device. A system font name works with the ragg devices
+(\code{ragg::agg_png()}, or Graphics > Backend: AGG in RStudio); on
+the default Windows device register it first, e.g.
+\code{windowsFonts("Times New Roman" = windowsFont("Times New Roman"))},
+and for \code{pdf()} use \code{cairo_pdf()} instead.}
 }
 \value{
 ggplot object
@@ -74,6 +77,6 @@ RESULT.B1 <- GRADE_table(
   model = "Bayes"
 )
 
-GRADE_plot(RESULT.B1, font.size = 4, lab.size = 12, font.family = "Helvetica")
+GRADE_plot(RESULT.B1, font.size = 4, lab.size = 12, font.family = "sans")
 
 }

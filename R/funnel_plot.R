@@ -16,6 +16,15 @@
 #' @param cap caption
 #' @param x1 left xlim
 #' @param x2 right xlim
+#' @param font.family font family for all text in the plot, e.g. "serif",
+#' "sans", "mono", or a system font such as "Times New Roman" or "Arial".
+#' NULL (default) keeps the defaults.
+#' The generic names "serif", "sans" and "mono" work on every graphics
+#' device. A system font name works with the ragg devices
+#' (\code{ragg::agg_png()}, or Graphics > Backend: AGG in RStudio); on
+#' the default Windows device register it first, e.g.
+#' \code{windowsFonts("Times New Roman" = windowsFont("Times New Roman"))},
+#' and for \code{pdf()} use \code{cairo_pdf()} instead.
 #'
 #' @export
 #' @examples
@@ -48,7 +57,8 @@
 #'   text.x.position = 0,
 #'   x1 = -1,
 #'   x2 = 3,
-#'   cap = "HR"
+#'   cap = "HR",
+#'   font.family = "serif"
 #' )
 #'
 funnel_plot <- function(
@@ -58,9 +68,15 @@ funnel_plot <- function(
   text.x.position,
   cap,
   x1, ## x-aix left
-  x2
-  # font.family = "Helvetica"
+  x2,
+  font.family = NULL
 ) {
+  ## font family
+  ## - theme text: NULL inherits from the base theme
+  ## - geom text: "" is the device default (a NULL family is not accepted)
+  tufte.family <- if (is.null(font.family)) "serif" else font.family
+  geom.family <- if (is.null(font.family)) "" else font.family
+
   ## funnel plot data
   netmeta.f <- funnel(nmt,
     order = nmt$trts, legend = TRUE,
@@ -115,17 +131,18 @@ funnel_plot <- function(
     annotate("segment", x = mean, y = 0, xend = mean - qnorm(0.005) * max(netmeta.f$seTE), yend = max(netmeta.f$seTE), linetype = 6, linewidth = 0.1, alpha = 0.1) +
     geom_point(aes(x = TE.adj, y = seTE, color = comparison, shape = comparison), size = 3) +
     scale_shape_manual(values = 1:nlevels(netmeta.f$comparison)) +
-    xlim(x1, x2) +
+    coord_cartesian(xlim = c(x1, x2)) + ## zoom without dropping data (xlim() removes points/CIs outside the range)
     labs(
       x = paste0(cap, " centered at comparison-specific effect"),
       y = "Standard Error"
     ) +
-    theme_tufte() +
-    theme(text = element_text(size = font.size)) +
+    theme_tufte(base_family = tufte.family) +
+    theme(text = element_text(size = font.size, family = font.family)) +
     theme(legend.title = element_blank()) +
     annotate("text",
       x = text.x.position, y = 0, label = paste0("P = ", round(bias$p.value, 3), " (Egger's test)"),
-      size = text.size
+      size = text.size,
+      family = geom.family
     )
 
   p

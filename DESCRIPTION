@@ -13,6 +13,7 @@ Imports:
     netmeta,
     meta,
     cowplot,
+    gridGraphics,
     ggplot2,
     ggrepel,
     ggthemes,
@@ -24,10 +25,10 @@ Imports:
 License: GPL-3 + file LICENSE
 Encoding: UTF-8
 LazyData: true
-URL: https://github.com/meta2020/net.meta
+URL: https://meta2020.github.io/net.meta/, https://github.com/meta2020/net.meta
 BugReports: https://github.com/meta2020/net.meta/issues
 Suggests: 
     devtools,
     usethis,
     stargazer
-Config/roxygen2/version: 8.1.1
+Config/roxygen2/version: 8.1.2

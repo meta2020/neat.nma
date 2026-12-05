@@ -4,7 +4,16 @@
 \alias{funnel_plot}
 \title{Funnel plot from frequentist net-meta}
 \usage{
-funnel_plot(nmt, font.size, text.size, text.x.position, cap, x1, x2)
+funnel_plot(
+  nmt,
+  font.size,
+  text.size,
+  text.x.position,
+  cap,
+  x1,
+  x2,
+  font.family = NULL
+)
 }
 \arguments{
 \item{nmt}{results from model_netmeta function}
@@ -20,6 +29,16 @@ funnel_plot(nmt, font.size, text.size, text.x.position, cap, x1, x2)
 \item{x1}{left xlim}
 
 \item{x2}{right xlim}
+
+\item{font.family}{font family for all text in the plot, e.g. "serif",
+"sans", "mono", or a system font such as "Times New Roman" or "Arial".
+NULL (default) keeps the defaults.
+The generic names "serif", "sans" and "mono" work on every graphics
+device. A system font name works with the ragg devices
+(\code{ragg::agg_png()}, or Graphics > Backend: AGG in RStudio); on
+the default Windows device register it first, e.g.
+\code{windowsFonts("Times New Roman" = windowsFont("Times New Roman"))},
+and for \code{pdf()} use \code{cairo_pdf()} instead.}
 }
 \value{
 plot and ggplot objects
@@ -57,7 +76,8 @@ funnel_plot(
   text.x.position = 0,
   x1 = -1,
   x2 = 3,
-  cap = "HR"
+  cap = "HR",
+  font.family = "serif"
 )
 
 }

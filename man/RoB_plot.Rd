@@ -4,7 +4,7 @@
 \alias{RoB_plot}
 \title{Risk of bias bar plot}
 \usage{
-RoB_plot(study.CM, rob.ind, lab.size, font.family = "Helvetica")
+RoB_plot(study.CM, rob.ind, lab.size, font.family = NULL)
 }
 \arguments{
 \item{study.CM}{contribution matrix}
@@ -13,7 +13,15 @@ RoB_plot(study.CM, rob.ind, lab.size, font.family = "Helvetica")
 
 \item{lab.size}{label size}
 
-\item{font.family}{"Helvetica" or "Times New Roman"}
+\item{font.family}{font family for all text in the plot, e.g. "serif",
+"sans", "mono", or a system font such as "Times New Roman" or "Arial".
+NULL (default) keeps the defaults.
+The generic names "serif", "sans" and "mono" work on every graphics
+device. A system font name works with the ragg devices
+(\code{ragg::agg_png()}, or Graphics > Backend: AGG in RStudio); on
+the default Windows device register it first, e.g.
+\code{windowsFonts("Times New Roman" = windowsFont("Times New Roman"))},
+and for \code{pdf()} use \code{cairo_pdf()} instead.}
 }
 \value{
 ggplot object
@@ -48,6 +56,6 @@ study.CM1 <- studyCM_matrix(name1, nmt1)
 
 p <- RoB_plot(study.CM1, assess$ROB, lab.size = 10)
 
-p <- RoB_plot(study.CM1, assess$IND, lab.size = 10)
+p <- RoB_plot(study.CM1, assess$IND, lab.size = 10, font.family = "serif")
 
 }

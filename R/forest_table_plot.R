@@ -6,7 +6,7 @@
 #' @return ggplot object
 #'
 #' @importFrom stats reorder
-#' @importFrom ggplot2 geom_text geom_errorbarh
+#' @importFrom ggplot2 geom_text geom_errorbar coord_cartesian
 #' @importFrom gridExtra grid.arrange
 #' @importFrom plyr desc
 #'
@@ -21,7 +21,16 @@
 #' @param text.size font size
 #' @param point.size point size
 #' @param labels label of the whole plot
-#' @param font.family "Helvetica" or "Times New Roman"
+#' @param font.family font family for all text in the plot, e.g. "serif",
+#' "sans", "mono", or a system font such as "Times New Roman" or "Arial".
+#' NULL (default) keeps the defaults (serif from \code{theme_tufte()} for
+#' the forest plot, the device default for the tables).
+#' The generic names "serif", "sans" and "mono" work on every graphics
+#' device. A system font name works with the ragg devices
+#' (\code{ragg::agg_png()}, or Graphics > Backend: AGG in RStudio); on
+#' the default Windows device register it first, e.g.
+#' \code{windowsFonts("Times New Roman" = windowsFont("Times New Roman"))},
+#' and for \code{pdf()} use \code{cairo_pdf()} instead.
 #' @param plot.scale the scaled size of the whole plot
 #'
 #' @export
@@ -51,7 +60,7 @@
 #'   title.size = 12,
 #'   text.size = 4,
 #'   digits = 2,
-#'   font.family = "Helvetica"
+#'   font.family = "serif"
 #' )
 #'
 #' nmt1 <- model_netmeta(
@@ -92,6 +101,13 @@ forest_table_plot <- function(
   font.family = NULL
 ) {
   type <- match.arg(type)
+
+  ## font family
+  ## - theme text: NULL inherits from the base theme
+  ## - geom text: "" is the device default (a NULL family is not accepted)
+  tufte.family <- if (is.null(font.family)) "serif" else font.family
+  geom.family <- if (is.null(font.family)) "" else font.family
+
   if (type == "bayesian") {
     if (bmt$outcome == "MD") {
       df <- data.frame(
@@ -134,7 +150,7 @@ forest_table_plot <- function(
       aes(x = point_est, y = label)
     ) +
       geom_vline(xintercept = vline, linetype = "dashed", linewidth = 0.5, alpha = 0.5) +
-      geom_errorbarh(aes(xmin = low, xmax = up), height = .2) +
+      geom_errorbar(aes(xmin = low, xmax = up), width = .2, orientation = "y", na.rm = TRUE) +
       geom_point(aes(x = mean),
         shape = 23, size = point.size,
         fill = "midnightblue", color = "midnightblue"
@@ -142,19 +158,19 @@ forest_table_plot <- function(
       ggtitle(paste0("Compared with ", bmt$ref.treatment$description)) + # "Compared with iNPH(bid)"
       ylab(NULL) +
       xlab(x.lab) +
-      xlim(x1, x2) +
-      theme_tufte() +
+      coord_cartesian(xlim = c(x1, x2)) + ## zoom without dropping data (xlim() removes points/CIs outside the range)
+      theme_tufte(base_family = tufte.family) +
       theme(
-        text = element_text(size = title.size), # family = font.family),
-        plot.title = element_text(hjust = 0, size = title.size)
-      ) # , family = font.family)) #20
+        text = element_text(size = title.size, family = font.family),
+        plot.title = element_text(hjust = 0, size = title.size, family = font.family)
+      )
 
 
     tab_base <- ggplot(df, aes(y = label)) +
       ylab(NULL) +
       xlab("  ") +
       theme(
-        plot.title = element_text(hjust = 0.5, size = title.size), # family = font.family), ## centering title on text
+        plot.title = element_text(hjust = 0.5, size = title.size, family = font.family), ## centering title on text
         axis.text.x = element_text(color = "white"), ## need text to be printed so it stays aligned with figure but white so it's invisible
         axis.line = element_blank(),
         axis.text.y = element_blank(),
@@ -166,8 +182,8 @@ forest_table_plot <- function(
         panel.grid.major = element_blank(),
         panel.grid.minor = element_blank(),
         plot.background = element_blank(),
-        text = element_text(size = 14)
-      ) # ,family = font.family))
+        text = element_text(size = 14, family = font.family)
+      )
 
     tab <- tab_base +
       geom_text(
@@ -175,8 +191,9 @@ forest_table_plot <- function(
           x = 1,
           label = paste0(round(mean, digits), " (", round(low, digits), ", ", round(up, digits), ")")
         ),
-        size = text.size
-      ) + # 6
+        size = text.size,
+        family = geom.family
+      ) +
       ggtitle(tab.title) # "Mean Difference (95% CrI)"
 
 
@@ -197,11 +214,11 @@ forest_table_plot <- function(
         mean = bmt[["relative.effect"]][["summaries"]][["statistics"]][, 1], # stat$Mean
         low  = bmt[["relative.effect"]][["summaries"]][["quantiles"]][, 1], # quan$`2.5%`
         up   = bmt[["relative.effect"]][["summaries"]][["quantiles"]][, 5],
-        mean2 <- nmt[["TE.random"]][-rm.id, rm.id],
-        low2 <- nmt[["lower.random"]][-rm.id, rm.id],
-        up2 <- nmt[["upper.random"]][-rm.id, rm.id],
-        low3 <- nmt[["lower.predict"]][-rm.id, rm.id],
-        up3 <- nmt[["upper.predict"]][-rm.id, rm.id]
+        mean2 = nmt[["TE.random"]][-rm.id, rm.id],
+        low2 = nmt[["lower.random"]][-rm.id, rm.id],
+        up2 = nmt[["upper.random"]][-rm.id, rm.id],
+        low3 = nmt[["lower.predict"]][-rm.id, rm.id],
+        up3 = nmt[["upper.predict"]][-rm.id, rm.id]
       )
       vline <- 0
       tab.title1 <- "B.MD"
@@ -250,20 +267,20 @@ forest_table_plot <- function(
     ## plot
     ## forest plot
     plot <- ggplot(df, aes(x = point_est, y = label)) +
-      geom_vline(xintercept = vline, linetype = "dashed", size = 0.5, alpha = 0.5) +
-      geom_errorbarh(aes(xmin = low, xmax = up), height = .2, na.rm = TRUE) +
+      geom_vline(xintercept = vline, linetype = "dashed", linewidth = 0.5, alpha = 0.5) +
+      geom_errorbar(aes(xmin = low, xmax = up), width = .2, orientation = "y", na.rm = TRUE) +
       geom_point(aes(x = mean), shape = 24, size = point.size, fill = "midnightblue", color = "midnightblue", alpha = 0.5) +
       ggtitle(paste0("Compared with ", bmt$ref.treatment$description)) +
       ylab(NULL) +
       xlab(x.lab) +
-      xlim(x1, x2) +
-      theme_tufte() +
+      coord_cartesian(xlim = c(x1, x2)) + ## zoom without dropping data (xlim() removes points/CIs outside the range)
+      theme_tufte(base_family = tufte.family) +
       theme(
-        text = element_text(size = title.size), # ,family = font.family),
-        plot.title = element_text(hjust = 0, size = title.size)
+        text = element_text(size = title.size, family = font.family),
+        plot.title = element_text(hjust = 0, size = title.size, family = font.family)
       ) +
-      geom_errorbarh(aes(xmin = low3, xmax = up3), height = .2, color = "blue") +
-      geom_errorbarh(aes(xmin = low2, xmax = up2), height = .2, color = "red") +
+      geom_errorbar(aes(xmin = low3, xmax = up3), width = .2, orientation = "y", color = "blue", na.rm = TRUE) +
+      geom_errorbar(aes(xmin = low2, xmax = up2), width = .2, orientation = "y", color = "red", na.rm = TRUE) +
       geom_point(aes(x = mean2), shape = 25, size = point.size, fill = "red", color = "red", alpha = 0.5)
 
     ## table
@@ -271,7 +288,8 @@ forest_table_plot <- function(
       ylab(NULL) +
       xlab("  ") +
       theme(
-        plot.title = element_text(hjust = 0.5, size = title.size), ## centering title on text
+        text = element_text(family = font.family),
+        plot.title = element_text(hjust = 0.5, size = title.size, family = font.family), ## centering title on text
         axis.text.x = element_text(color = "white"), ## need text to be printed so it stays aligned with figure but white so it's invisible
         axis.line = element_blank(),
         axis.text.y = element_blank(), axis.ticks = element_blank(),
@@ -286,7 +304,7 @@ forest_table_plot <- function(
           x = 1,
           label = paste0(round(mean, digits), " (", round(low, digits), ",", round(up, digits), ")")
         ),
-        # family=font.family,
+        family = geom.family,
         size = text.size
       ) +
       ggtitle(paste0(tab.title1, " (95% CrI)"))
@@ -297,7 +315,7 @@ forest_table_plot <- function(
           x = 1,
           label = paste0(round(mean2, digits), " (", round(low2, digits), ",", round(up2, digits), ")")
         ),
-        # family=font.family,
+        family = geom.family,
         size = text.size, color = "red"
       ) +
       ggtitle(paste0(tab.title2, " (95% CI)"))
@@ -308,7 +326,8 @@ forest_table_plot <- function(
           x = 1,
           label = paste0(" (", round(low3, digits), ",", round(up3, digits), ")")
         ),
-        size = text.size, color = "blue"
+        size = text.size, color = "blue",
+        family = geom.family
       ) +
       ggtitle("(95% PI)")
 
