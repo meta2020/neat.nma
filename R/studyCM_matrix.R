@@ -788,23 +788,39 @@ nma.krahn <- function(x, tau.preset = 0, sep.trts = x$sep.trts) {
 #######################################################################################
 #' To calculate the contribution matrix.
 #'
-#' @title Contribution matrix of frequentist net-meta
+#' @title Contribution matrix of a network meta-analysis
 #'
 #' @description Percentage contribution of each study to each network estimate,
 #' following the flow decomposition of the hat matrix
 #' (Papakonstantinou et al., 2018, F1000Research 7:610), ported from
 #' \url{https://github.com/esm-ispm-unibe-ch/flow_contribution}.
 #'
-#' @return A data.frame with one row per comparison in \code{comp.all} and
-#' one column per study (in the order of \code{nmt$studies}); each row sums to 100.
+#' For a frequentist model (\code{netmeta}) the hat matrix of the fitted model
+#' is used. A Bayesian model (\code{gemtc}) has no hat matrix, so the same
+#' network is refitted with \code{netmeta::netmeta()} using the posterior
+#' median of the between-study standard deviation (\code{sd.d}) of the gemtc
+#' model as fixed heterogeneity (0 for a fixed-effect model), and its hat
+#' matrix is decomposed: the studies are weighted as in an inverse-variance
+#' model with the Bayesian heterogeneity.
+#'
+#' @return A data.frame with one row per comparison (row names
+#' \code{"t1:t2"}) and one column per study; each row sums to 100.
 #'
 #' @importFrom igraph E V graph_from_edgelist set_edge_attr set_vertex_attr delete_edges shortest_paths
 #' @importFrom magic adiag
+#' @importFrom stats median
 #'
-#' @param comp.all character vector of comparisons, written "trt1:trt2" with the
-#' treatment ids used in \code{nmt}. Default: all pairwise comparisons.
-#' @param nmt results from model_netmeta function
-#' @param model "random" (default; uses tau of \code{nmt}) or "common" (tau = 0)
+#' @param x the model: the result of \code{model_netmeta()},
+#' \code{from_netmeta()}, \code{model_gemtc()} or \code{from_gemtc()}, or a
+#' \code{netmeta} or \code{mtc.result} object.
+#' @param comp.all optional character vector of comparisons, written
+#' \code{"t1:t2"} with treatment ids (either direction). If NULL (default),
+#' all pairs of treatments, in the order of the treatment table:
+#' \code{"A:B", "A:C", ..., "H:I"}.
+#' @param model \code{"random"} or \code{"common"}; if NULL, as in the fitted
+#' model (\code{random}/\code{common} in netmeta, \code{linearModel} in gemtc).
+#' @param nmt,bmt old ways to give the model (\code{studyCM_matrix(nmt = ...)});
+#' use \code{x} instead.
 #'
 #' @export
 #' @examples
@@ -816,31 +832,71 @@ nma.krahn <- function(x, tau.preset = 0, sep.trts = x$sep.trts) {
 #' trt1$description <- factor(trt1$description, trt1$description)
 #' ldt1$study <- factor(ldt1$study, unique(ldt1$study))
 #'
-#' nmt1 <- model_netmeta(
-#'   long.data = ldt1,
-#'   treatment = ldt1$treatment,
+#' ## frequentist
+#' nmt1 <- model_netmeta(ldt1, trt1, reference = "A", outcome = "HR")
+#' study.CM1 <- studyCM_matrix(nmt1)
+#' round(study.CM1[1:3, ], 1)
+#'
+#' ## only some comparisons
+#' studyCM_matrix(nmt1, comp.all = c("A:B", "B:C"))
+#'
+#' ## Bayesian
+#' bmt1 <- model_gemtc(
+#'   data = ldt1,
 #'   id.treatments = trt1,
 #'   reference = "A",
-#'   outcome = "HR"
+#'   outcome = "HR",
+#'   mtc.n.adapt = 500, mtc.n.iter = 100, mtc.thin = 2
 #' )
-#'
-#' name1 <- NULL
-#' for (i in 1:(length(trt1$id) - 1)) {
-#'   name1 <- c(name1, paste0(trt1$id[i], ":", trt1$id[-(1:i)]))
-#' }
-#'
-#' study.CM1 <- studyCM_matrix(name1, nmt1)
+#' study.CM.B1 <- studyCM_matrix(bmt1)
 #'
 studyCM_matrix <- function(
-  comp.all = NULL, ## pairwise treatment
-  nmt,
-  model = c("random", "common")
+  x = NULL,
+  comp.all = NULL,
+  model = NULL,
+  nmt = NULL,
+  bmt = NULL
 ) {
-  model <- match.arg(model)
+  ## old calls: studyCM_matrix(comp.all, nmt) and studyCM_matrix(nmt = ...)
+  if (is.character(x)) {
+    if (!is.null(comp.all) && !is.character(comp.all)) {
+      tmp <- x
+      x <- comp.all
+      comp.all <- tmp
+    } else {
+      comp.all <- x
+      x <- NULL
+    }
+  }
+  if (is.null(x)) x <- if (!is.null(nmt)) nmt else bmt
+  if (is.null(x)) stop("Give the model: a result of model_netmeta() or model_gemtc().", call. = FALSE)
+
+  ## the network model to decompose -------------------------------------------------
+  if (inherits(x, "netmeta")) {
+    if (is.null(model)) model <- if (isFALSE(x$random)) "common" else "random"
+    nm <- x
+    trt <- x$id.treatment
+  } else if (inherits(x, "mtc.result") || inherits(x$mtc.run, "mtc.result")) {
+    run <- if (inherits(x, "mtc.result")) x else x$mtc.run
+    gm <- run$model
+    if (is.null(model)) model <- if (identical(gm$linearModel, "fixed")) "common" else "random"
+    trt <- if (inherits(x, "mtc.result")) gm$network$treatments else x$treatment
+    outcome <- if (!is.null(x$outcome)) x$outcome else NULL
+    nm <- .gemtc_to_netmeta(gm$network, run, outcome, model)
+  } else {
+    stop("`x` must be a result of model_netmeta()/from_netmeta() or model_gemtc()/from_gemtc().", call. = FALSE)
+  }
+  model <- match.arg(model, c("random", "common"))
+
+  ## all pairs, in the order of the treatment table ---------------------------------
+  if (is.null(comp.all)) {
+    ids <- as.character(trt$id)
+    if (length(ids) == 0 || !all(ids %in% nm$trts)) ids <- nm$trts ## no (matching) treatment table
+    comp.all <- unlist(lapply(seq_len(length(ids) - 1), function(i) paste0(ids[i], ":", ids[-seq_len(i)])))
+  }
 
   ## H matrix (computed once)
-  hm <- getHatMatrix(nmt, model = model)
-  if (is.null(comp.all)) comp.all <- hm$rowNames
+  hm <- getHatMatrix(nm, model = model)
 
   ## a comparison may be given in either direction ("B:A" == "A:B")
   resolve <- function(comp) {
@@ -856,7 +912,7 @@ studyCM_matrix <- function(
   }
 
   ## study contribution
-  studies <- as.character(nmt[["studies"]])
+  studies <- as.character(nm[["studies"]])
   study.CM <- matrix(0,
     nrow = length(comp.all), ncol = length(studies),
     dimnames = list(comp.all, studies)
@@ -869,7 +925,82 @@ studyCM_matrix <- function(
     study.CM[i, names(agg)] <- agg
   }
 
+  ## gemtc: studies in the order of its data (as rob/ind vectors usually are)
+  if (!inherits(x, "netmeta")) {
+    data.order <- attr(nm, "study.order")
+    study.CM <- study.CM[, data.order[data.order %in% colnames(study.CM)], drop = FALSE]
+  }
+
   CM <- as.data.frame(study.CM, check.names = FALSE)
 
   return(CM)
+}
+
+
+## gemtc network -> netmeta model with the posterior median between-study SD,
+## for its hat matrix (not exported)
+.gemtc_to_netmeta <- function(net, run, outcome, model) {
+  ## heterogeneity: posterior median of sd.d (random effects), 0 (fixed effect)
+  tau <- 0
+  if (model == "random") {
+    s <- as.matrix(run$samples)
+    if (!"sd.d" %in% colnames(s)) stop("The gemtc model has no `sd.d`; use model = \"common\".", call. = FALSE)
+    tau <- stats::median(s[, "sd.d"])
+  }
+
+  if (!is.null(net$data.ab)) {
+    ab <- net$data.ab
+    if (is.null(outcome)) {
+      outcome <- if (all(c("mean", "std.dev") %in% names(ab))) "MD" else if ("exposure" %in% names(ab)) "HR" else "OR"
+    }
+    p <- switch(outcome,
+      MD = pairwise(treat = ab$treatment, n = ab$sampleSize, mean = ab$mean, sd = ab$std.dev, studlab = ab$study, sm = "MD"),
+      OR = pairwise(treat = ab$treatment, event = ab$responders, n = ab$sampleSize, studlab = ab$study, sm = "OR"),
+      RR = pairwise(treat = ab$treatment, event = ab$responders, n = ab$sampleSize, studlab = ab$study, sm = "RR"),
+      HR = pairwise(treat = ab$treatment, event = ab$responders, time = ab$exposure, studlab = ab$study, sm = "IRR")
+    )
+    TE <- p$TE
+    seTE <- p$seTE
+    treat1 <- p$treat1
+    treat2 <- p$treat2
+    studlab <- p$studlab
+  } else {
+    ## relative effects: per study, each arm against the baseline, plus the
+    ## comparisons between non-baseline arms (their covariance is the baseline
+    ## arm's variance)
+    re <- net$data.re
+    rows <- lapply(split(re, factor(re$study, levels = unique(re$study))), function(s) {
+      b <- s[is.na(s$diff), , drop = FALSE]
+      o <- s[!is.na(s$diff), , drop = FALSE]
+      vb <- if (nrow(b) && !is.na(b$std.err)) b$std.err^2 else 0
+      out <- data.frame(
+        studlab = s$study[1], treat1 = o$treatment, treat2 = b$treatment[1],
+        TE = o$diff, seTE = o$std.err
+      )
+      if (nrow(o) > 1) {
+        pr <- utils::combn(nrow(o), 2)
+        out <- rbind(out, data.frame(
+          studlab = s$study[1], treat1 = o$treatment[pr[1, ]], treat2 = o$treatment[pr[2, ]],
+          TE = o$diff[pr[1, ]] - o$diff[pr[2, ]],
+          seTE = sqrt(o$std.err[pr[1, ]]^2 + o$std.err[pr[2, ]]^2 - 2 * vb)
+        ))
+      }
+      out
+    })
+    d <- do.call(rbind, rows)
+    TE <- d$TE
+    seTE <- d$seTE
+    treat1 <- as.character(d$treat1)
+    treat2 <- as.character(d$treat2)
+    studlab <- as.character(d$studlab)
+  }
+
+  nm <- netmeta::netmeta(TE, seTE, treat1, treat2, studlab,
+    common = (model == "common"), random = (model == "random"),
+    tau.preset = if (model == "random") tau else NULL,
+    warn = FALSE
+  )
+  ## order of the studies in the gemtc data
+  attr(nm, "study.order") <- unique(as.character(if (!is.null(net$data.ab)) net$data.ab$study else net$data.re$study))
+  nm
 }

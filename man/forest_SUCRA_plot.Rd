@@ -2,29 +2,28 @@
 % Please edit documentation in R/forest_SUCRA_plot.R
 \name{forest_SUCRA_plot}
 \alias{forest_SUCRA_plot}
-\title{Forest-SUCRA plot of net-meta model for MD, HR, and RR}
+\title{Forest-SUCRA plot of net-meta model}
 \usage{
 forest_SUCRA_plot(
-  bmt,
-  sucra,
-  x.lab,
+  bmt = NULL,
+  nmt = NULL,
+  sucra = NULL,
+  x.lab = "",
   x1,
   x2,
-  digits,
-  point.size = 4,
-  point.shape = 23,
-  title.size,
-  table.text.size,
-  sucra.text.size,
-  labels = NULL,
-  font.family = NULL,
-  plot.scale = 0.9
+  title.size = 12,
+  table.text.size = 4,
+  sucra.text.size = table.text.size,
+  ...
 )
 }
 \arguments{
-\item{bmt}{bayesian net-meta result from model_gemtc}
+\item{bmt}{Bayesian net-meta result from \code{model_gemtc()} or \code{from_gemtc()}}
 
-\item{sucra}{SUCRA values}
+\item{nmt}{frequentist net-meta result from \code{model_netmeta()} or \code{from_netmeta()}}
+
+\item{sucra}{SUCRA values, a data.frame from \code{\link{SUCRA}}; if NULL,
+computed from \code{bmt} if given, otherwise from \code{nmt}}
 
 \item{x.lab}{label in the x-axis}
 
@@ -32,71 +31,46 @@ forest_SUCRA_plot(
 
 \item{x2}{the right xlim}
 
-\item{digits}{digits of the results}
-
-\item{point.size}{point size}
-
-\item{point.shape}{point shape see: \url{http://www.sthda.com/english/wiki/ggplot2-point-shapes}}
-
 \item{title.size}{title font size}
 
-\item{table.text.size}{table text size}
+\item{table.text.size}{table text size (\code{text.size} of
+\code{forest_table_plot()})}
 
-\item{sucra.text.size}{sucra text size}
+\item{sucra.text.size}{SUCRA label size}
 
-\item{labels}{label od the whole plot}
-
-\item{font.family}{font family for all text in the plot, e.g. "serif",
-"sans", "mono", or a system font such as "Times New Roman" or "Arial".
-NULL (default) keeps the defaults (serif from \code{theme_tufte()} for
-axes and titles, the device default for the table and SUCRA labels).
-The generic names "serif", "sans" and "mono" work on every graphics
-device. A system font name works with the ragg devices
-(\code{ragg::agg_png()}, or Graphics > Backend: AGG in RStudio); on
-the default Windows device register it first, e.g.
-\code{windowsFonts("Times New Roman" = windowsFont("Times New Roman"))},
-and for \code{pdf()} use \code{cairo_pdf()} instead.}
-
-\item{plot.scale}{the scaled size of the whole plot}
+\item{...}{further arguments of \code{\link{forest_table_plot}}, e.g.
+\code{prediction}, \code{titles}, \code{digits}, \code{line.col},
+\code{line.width}, \code{point.col}, \code{point.shape}, \code{point.size},
+\code{point.size.by}, \code{sucra.col}, \code{lower.better}, \code{labels},
+\code{font.family}, \code{plot.scale}}
 }
 \value{
 ggplot object
 }
 \description{
-To give the forest plot with SUCRA of bayesian results from model_gemtc
+Calls \code{\link{forest_table_plot}} with
+\code{show.sucra = TRUE}; all its options (titles, line widths, point
+shapes and sizes, sizing by precision, ...) can be passed through \code{...}.
+}
+\details{
+Forest plot with tables and a SUCRA panel: a shortcut for
+\code{forest_table_plot(..., show.sucra = TRUE)}, kept for old code.
 }
 \examples{
 data(dat_d)
 trt1 <- dat_d$trt1
 ldt1 <- dat_d$ldt1
-
 trt1$description <- factor(trt1$description, trt1$description)
 ldt1$study <- factor(ldt1$study, unique(ldt1$study))
 
-
-bmt1 <- model_gemtc(
-  long.data = ldt1,
-  id.treatments = trt1,
-  reference = "A",
-  outcome = "HR",
-  mtc.n.adapt = 500, mtc.n.iter = 1000, mtc.thin = 20
-)
-
-sucra <- SUCRA(bmt1)
-
+nmt1 <- model_netmeta(ldt1, trt1, reference = "A", outcome = "HR")
+set.seed(1)
 forest_SUCRA_plot(
-  bmt = bmt1,
-  sucra = sucra,
-  x.lab = "X caption",
-  x1 = 0,
-  x2 = 40,
-  digits = 2,
-  title.size = 12,
-  table.text.size = 4,
-  sucra.text.size = 4,
-  labels = "Title",
-  font.family = "sans",
-  plot.scale = 0.9
+  nmt = nmt1, x.lab = "HR", x1 = 0, x2 = 10,
+  title.size = 12, table.text.size = 4, sucra.text.size = 4
 )
 
+}
+\seealso{
+\code{\link{forest_table_plot}}
 }

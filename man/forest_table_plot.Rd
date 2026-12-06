@@ -2,44 +2,140 @@
 % Please edit documentation in R/forest_table_plot.R
 \name{forest_table_plot}
 \alias{forest_table_plot}
-\title{Forest-table plot of net-meta model for MD, HR, and RR}
+\title{Forest-table plot of net-meta model for MD, HR, RR, and OR}
 \usage{
 forest_table_plot(
-  type = c("bayesian", "all"),
-  bmt,
+  bmt = NULL,
   nmt = NULL,
-  digits = 2,
+  x.lab = "",
   x1,
   x2,
-  x.lab,
-  title.size,
-  text.size,
+  prediction = TRUE,
+  show.sucra = FALSE,
+  sucra = NULL,
+  lower.better = TRUE,
+  titles = NULL,
+  digits = 2,
+  line.col = c(bayes = "darkgrey", freq = "black", pi = "grey"),
+  line.width = 1,
+  text.col = "black",
+  cap.width = 0.1,
+  point.col = c(bayes = "darkgrey", freq = "black"),
+  point.shape = NULL,
   point.size = 4,
+  point.size.by = c("none", "precision"),
+  point.size.range = c(2, 6),
+  point.alpha = 0.6,
+  est.mark = TRUE,
+  est.mark.height = 0.1,
+  est.mark.width = NULL,
+  sucra.col = "red",
+  title.size = 12,
+  text.size = 4,
+  sucra.text.size = text.size,
+  rel.widths = NULL,
   labels = NULL,
   plot.scale = 0.9,
-  font.family = NULL
+  font.family = NULL,
+  type = NULL
 )
 }
 \arguments{
-\item{type}{the type of plots, bayesian-bayesian result; all-bayesian, freq, and prediction interval}
+\item{bmt}{Bayesian net-meta result from \code{model_gemtc()} or
+\code{from_gemtc()}: posterior mean and 95\% credible interval (CrI)}
 
-\item{bmt}{bayesian net-meta result from model_gemtc}
+\item{nmt}{frequentist net-meta result from \code{model_netmeta()} or
+\code{from_netmeta()}: random-effects estimate, 95\% confidence interval
+(CI) and 95\% prediction interval (PI)}
 
-\item{nmt}{frequentist net-meta result from model_nemeta}
-
-\item{digits}{digits of the results}
+\item{x.lab}{label in the x-axis}
 
 \item{x1}{the left xlim}
 
 \item{x2}{the right xlim}
 
-\item{x.lab}{label in the x-axis}
+\item{prediction}{logical; show the 95\% prediction interval (line and
+table column) when \code{nmt} is given. Default TRUE.}
 
-\item{title.size}{title size}
+\item{show.sucra}{logical; add a SUCRA panel on the right. Default FALSE.}
 
-\item{text.size}{font size}
+\item{sucra}{SUCRA values for the panel, a data.frame from \code{\link{SUCRA}}.
+If NULL, computed with \code{SUCRA()} from \code{bmt} if given, otherwise from
+\code{nmt}; for frequentist SUCRA use \code{set.seed()} before for
+reproducible values.}
 
-\item{point.size}{point size}
+\item{lower.better}{passed to \code{SUCRA()} when \code{sucra} is NULL: TRUE
+(default) if lower values of the effect are better.}
+
+\item{titles}{titles of the panels, as a named vector with any of
+\code{forest} (the forest plot), \code{bayes} (CrI column), \code{freq} (CI
+column), \code{pi} (PI column) and \code{sucra}; names left out keep their
+defaults, e.g. \code{titles = c(forest = "vs placebo", freq = "HR (95\% CI)")}.}
+
+\item{digits}{digits of the results}
+
+\item{line.col}{colours of the interval lines, as a named vector with any of
+\code{bayes} (95\% CrI), \code{freq} (95\% CI) and \code{pi} (95\% PI);
+defaults \code{c(bayes = "darkgrey", freq = "black", pi = "grey")}.}
+
+\item{line.width}{widths of the interval lines: one number for all, or a
+named vector with any of \code{bayes}, \code{freq} and \code{pi}. Default 0.5.}
+
+\item{text.col}{colour of the numbers in the tables: one colour for all
+(default \code{"black"}), or a named vector with any of \code{bayes},
+\code{freq} and \code{pi}.}
+
+\item{cap.width}{height of the short end lines (caps) of the interval bars,
+as a fraction of the space between rows. Default 0.1; 0 removes them.}
+
+\item{point.col}{colours of the point estimates, as a named vector with any of
+\code{bayes} and \code{freq}; defaults \code{c(bayes = "darkgrey", freq = "black")}.}
+
+\item{point.shape}{shapes of the point estimates: one number for all points,
+or a named vector with \code{bayes} and/or \code{freq}. Defaults: 23
+(diamond) for Bayesian and 22 (square) for frequentist results alone, 24 and
+25 (triangles) when both are shown; see
+\url{http://www.sthda.com/english/wiki/ggplot2-point-shapes}.}
+
+\item{point.size}{sizes of the point estimates: one number for all points, or
+a named vector with \code{bayes} and/or \code{freq}. Default 4. Ignored when
+\code{point.size.by = "precision"}.}
+
+\item{point.size.by}{\code{"none"} (default), all points of an estimate have
+the same size; \code{"precision"}, each point is sized by the precision of
+its estimate (1 / variance: from the standard error in netmeta, from the
+posterior standard deviation in gemtc), like the weight-sized squares of a
+classic forest plot.}
+
+\item{point.size.range}{the smallest and largest point size when
+\code{point.size.by = "precision"}. Default \code{c(2, 6)}.}
+
+\item{point.alpha}{transparency of the points, from 0 (invisible) to 1
+(opaque): one number for all, or a named vector with \code{bayes} and/or
+\code{freq}. Default 0.6, so the interval line shows through.}
+
+\item{est.mark}{logical; draw a short vertical line at each point estimate,
+in the colour of its point, so the exact value stays visible. Default TRUE.}
+
+\item{est.mark.height}{height of that line, as a fraction of the space
+between rows. Default 0.3.}
+
+\item{est.mark.width}{line width of that mark: one number for all, or a
+named vector with \code{bayes} and/or \code{freq}. If NULL (default), 0.6
+times the width of the estimate's interval line, so the mark is a little
+thinner than the error bar.}
+
+\item{sucra.col}{colour of the SUCRA points, default \code{"red"}}
+
+\item{title.size}{title font size}
+
+\item{text.size}{font size of the tables}
+
+\item{sucra.text.size}{font size of the SUCRA labels; default \code{text.size}}
+
+\item{rel.widths}{relative widths of the panels, from left to right (forest
+plot, tables, SUCRA). If NULL, the forest plot is 2 (1.5 with SUCRA) and
+each other panel 1.}
 
 \item{labels}{label of the whole plot}
 
@@ -55,13 +151,19 @@ device. A system font name works with the ragg devices
 the default Windows device register it first, e.g.
 \code{windowsFonts("Times New Roman" = windowsFont("Times New Roman"))},
 and for \code{pdf()} use \code{cairo_pdf()} instead.}
+
+\item{type}{deprecated and no longer needed: the plot follows the models
+given (\code{bmt}, \code{nmt} or both). If set, \code{"bayesian"},
+\code{"netmeta"} or \code{"all"} still selects which results to show.}
 }
 \value{
 ggplot object
 }
 \description{
-To give the forest plot with table of bayesian results from model_gemtc or
-combined forest plot of bayesian results, frequentist results, and prediction interval from model_gemtc and model_netmeta.
+Forest plot with tables of estimates, and optionally a SUCRA panel, for a
+network meta-analysis: Bayesian results from \code{model_gemtc()} (give
+\code{bmt}), frequentist results from \code{model_netmeta()} (give
+\code{nmt}), or both side by side (give both).
 }
 \examples{
 data(dat_d)
@@ -71,47 +173,42 @@ ldt1 <- dat_d$ldt1
 trt1$description <- factor(trt1$description, trt1$description)
 ldt1$study <- factor(ldt1$study, unique(ldt1$study))
 
+nmt1 <- model_netmeta(ldt1, trt1, reference = "A", outcome = "HR")
+
+## frequentist: estimate, 95\% CI and 95\% PI
+forest_table_plot(nmt = nmt1, x.lab = "HR", x1 = 0, x2 = 10)
+
+## without the PI, with SUCRA, own titles, thicker lines,
+## points sized by precision
+set.seed(1)
+forest_table_plot(
+  nmt = nmt1, x.lab = "HR", x1 = 0, x2 = 10,
+  prediction = FALSE,
+  show.sucra = TRUE,
+  titles = c(forest = "Versus AA", freq = "HR (95\% CI)", sucra = "Ranking"),
+  line.width = 1,
+  point.size.by = "precision"
+)
 
 bmt1 <- model_gemtc(
-  long.data = ldt1,
+  data = ldt1,
   id.treatments = trt1,
   reference = "A",
   outcome = "HR",
-  mtc.n.adapt = 5000, mtc.n.iter = 10000, mtc.thin = 20
+  mtc.n.adapt = 500, mtc.n.iter = 1000, mtc.thin = 2
 )
 
+## Bayesian
+forest_table_plot(bmt = bmt1, x.lab = "HR", x1 = 0, x2 = 40, font.family = "serif")
+
+## both, with SUCRA and own shapes and colours
 forest_table_plot(
-  type = "bayesian",
-  bmt = bmt1,
-  x.lab = "X caption",
-  x1 = 0,
-  x2 = 40,
-  title.size = 12,
-  text.size = 4,
-  digits = 2,
-  font.family = "serif"
-)
-
-nmt1 <- model_netmeta(
-  long.data = ldt1,
-  treatment = ldt1$treatment,
-  id.treatments = trt1,
-  reference = "A",
-  outcome = "HR"
-)
-
-# View(nmt1)
-
-forest_table_plot(
-  type = "all",
-  bmt = bmt1,
-  nmt = nmt1,
-  x.lab = "X caption",
-  x1 = 0,
-  x2 = 50,
-  title.size = 12,
-  text.size = 4,
-  digits = 2
+  bmt = bmt1, nmt = nmt1, x.lab = "HR", x1 = 0, x2 = 50,
+  show.sucra = TRUE,
+  point.shape = c(bayes = 23, freq = 22),
+  point.size = c(bayes = 3, freq = 4),
+  line.col = c(freq = "darkorange"),
+  point.col = c(freq = "darkorange")
 )
 
 }

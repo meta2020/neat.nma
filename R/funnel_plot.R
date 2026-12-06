@@ -7,7 +7,7 @@
 #' @importFrom meta metabias metagen
 #' @importFrom meta funnel
 #' @importFrom stats qnorm
-#' @importFrom ggplot2 geom_polygon geom_segment scale_shape_manual labs annotate
+#' @importFrom ggplot2 geom_polygon geom_segment scale_shape_manual scale_color_manual labs annotate
 #'
 #' @param nmt results from model_netmeta function
 #' @param font.size font size
@@ -25,6 +25,13 @@
 #' the default Windows device register it first, e.g.
 #' \code{windowsFonts("Times New Roman" = windowsFont("Times New Roman"))},
 #' and for \code{pdf()} use \code{cairo_pdf()} instead.
+#' @param point.size size of the points. Default 3.
+#' @param point.shape shapes of the points (R \code{pch} numbers, 0-25), one per
+#' comparison: a single value for all, a vector in the order of the legend, or
+#' a vector named by comparison (e.g. \code{c("AA:BB" = 16)}). NULL (default)
+#' uses shapes 1, 2, 3, ... for the comparisons.
+#' @param point.color colours of the points, given in the same ways as
+#' \code{point.shape}. NULL (default) uses the ggplot2 default colours.
 #'
 #' @export
 #' @examples
@@ -61,6 +68,14 @@
 #'   font.family = "serif"
 #' )
 #'
+#' ## filled points, all black, smaller
+#' funnel_plot(
+#'   nmt.lab1,
+#'   font.size = 10, text.size = 4, text.x.position = 0,
+#'   x1 = -1, x2 = 3, cap = "HR",
+#'   point.size = 2, point.shape = 16, point.color = "black"
+#' )
+#'
 funnel_plot <- function(
   nmt, ## freq model
   font.size,
@@ -69,7 +84,10 @@ funnel_plot <- function(
   cap,
   x1, ## x-aix left
   x2,
-  font.family = NULL
+  font.family = NULL,
+  point.size = 3,
+  point.shape = NULL,
+  point.color = NULL
 ) {
   ## font family
   ## - theme text: NULL inherits from the base theme
@@ -77,7 +95,15 @@ funnel_plot <- function(
   tufte.family <- if (is.null(font.family)) "serif" else font.family
   geom.family <- if (is.null(font.family)) "" else font.family
 
-  ## funnel plot data
+  ## funnel plot data: netmeta's funnel() also draws a base-R plot, so draw it
+  ## on a null device that is closed again, and keep the user's current device
+  old.dev <- grDevices::dev.cur()
+  grDevices::pdf(NULL)
+  null.dev <- grDevices::dev.cur()
+  on.exit({
+    if (null.dev %in% grDevices::dev.list()) grDevices::dev.off(null.dev)
+    if (old.dev > 1 && old.dev %in% grDevices::dev.list()) grDevices::dev.set(old.dev)
+  }, add = TRUE)
   netmeta.f <- funnel(nmt,
     order = nmt$trts, legend = TRUE,
     pos.legend = "bottomright", pos.tests = "topleft",
@@ -95,6 +121,42 @@ funnel_plot <- function(
     treat2 <- factor(netmeta.f$treat2)
     netmeta.f$comparison <- factor(paste0(treat1, ":", treat2), levels = unique(paste0(treat1, ":", treat2)))
   }
+
+  ## point shapes and colours, one per comparison -------------------------------
+  comps <- levels(netmeta.f$comparison)
+  per_comp <- function(x, arg) {
+    if (is.null(x)) {
+      return(NULL)
+    }
+    if (!is.null(names(x))) {
+      bad <- setdiff(names(x), comps)
+      if (length(bad)) {
+        stop("`", arg, "` has names that are not comparisons: ", paste(bad, collapse = ", "),
+          ". Comparisons: ", paste(comps, collapse = ", "), ".",
+          call. = FALSE
+        )
+      }
+      miss <- setdiff(comps, names(x))
+      if (length(miss)) {
+        stop("`", arg, "` has no value for: ", paste(miss, collapse = ", "), ".", call. = FALSE)
+      }
+      return(x[comps])
+    }
+    if (length(x) == 1) x <- rep(x, length(comps))
+    if (length(x) != length(comps)) {
+      stop("`", arg, "` needs 1 value or one per comparison (", length(comps), "): ",
+        paste(comps, collapse = ", "), ".",
+        call. = FALSE
+      )
+    }
+    stats::setNames(x, comps)
+  }
+  if (!is.numeric(point.size) || length(point.size) != 1 || point.size <= 0) {
+    stop("`point.size` must be one positive number, e.g. 3.", call. = FALSE)
+  }
+  shapes <- per_comp(point.shape, "point.shape")
+  if (is.null(shapes)) shapes <- stats::setNames(seq_along(comps), comps) ## default: 1, 2, 3, ...
+  colors <- per_comp(point.color, "point.color")
 
   ## p-value
   bias <- metabias(metagen(TE.adj, seTE, data = netmeta.f), k.min = 3)
@@ -129,8 +191,9 @@ funnel_plot <- function(
     annotate("segment", x = mean, y = 0, xend = mean - qnorm(0.025) * max(netmeta.f$seTE), yend = max(netmeta.f$seTE), linetype = 4, linewidth = 0.1, alpha = 0.2) +
     annotate("segment", x = mean, y = 0, xend = mean + qnorm(0.005) * max(netmeta.f$seTE), yend = max(netmeta.f$seTE), linetype = 6, linewidth = 0.1, alpha = 0.1) +
     annotate("segment", x = mean, y = 0, xend = mean - qnorm(0.005) * max(netmeta.f$seTE), yend = max(netmeta.f$seTE), linetype = 6, linewidth = 0.1, alpha = 0.1) +
-    geom_point(aes(x = TE.adj, y = seTE, color = comparison, shape = comparison), size = 3) +
-    scale_shape_manual(values = 1:nlevels(netmeta.f$comparison)) +
+    geom_point(aes(x = TE.adj, y = seTE, color = comparison, shape = comparison), size = point.size) +
+    scale_shape_manual(values = shapes) +
+    (if (!is.null(colors)) scale_color_manual(values = colors)) +
     coord_cartesian(xlim = c(x1, x2)) + ## zoom without dropping data (xlim() removes points/CIs outside the range)
     labs(
       x = paste0(cap, " centered at comparison-specific effect"),

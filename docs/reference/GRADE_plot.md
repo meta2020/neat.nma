@@ -1,26 +1,40 @@
 # GRADE plot
 
-To plot GRADE result.
+A coloured table of the GRADE (CINeMA-type) ratings from
+[`GRADE_table`](https://meta2020.github.io/neat.nma/reference/GRADE_table.md),
+for a frequentist or a Bayesian model: one row per comparison, one
+column per domain and the overall confidence rating.
 
 ## Usage
 
 ``` r
-GRADE_plot(RESULT, font.size, lab.size, font.family = NULL)
+GRADE_plot(
+  RESULT,
+  font.size = 4,
+  lab.size = 12,
+  font.family = NULL,
+  title = NULL,
+  treatments = NULL,
+  colors = NULL,
+  wrap.width = 12
+)
 ```
 
 ## Arguments
 
 - RESULT:
 
-  GRADE matrix result
+  the object returned by
+  [`GRADE_table`](https://meta2020.github.io/neat.nma/reference/GRADE_table.md)
+  (from a netmeta or a gemtc model).
 
 - font.size:
 
-  font size
+  size of the text in the cells. Default 4.
 
 - lab.size:
 
-  text size
+  size of the row and column labels. Default 12.
 
 - font.family:
 
@@ -36,9 +50,37 @@ GRADE_plot(RESULT, font.size, lab.size, font.family = NULL)
   and for [`pdf()`](https://rdrr.io/r/grDevices/pdf.html) use
   [`cairo_pdf()`](https://rdrr.io/r/grDevices/cairo.html) instead.
 
+- title:
+
+  optional title of the plot, e.g. `"Frequentist NMA"`.
+
+- treatments:
+
+  optional treatment table (columns `id` and `description`, e.g.
+  `trt1`): row labels then show the treatment descriptions (`"AA:BB"`)
+  instead of the ids (`"A:B"`).
+
+- colors:
+
+  colours of the ratings, as a named vector overriding any of the
+  defaults: `"No concerns"`, `"Some concerns"`, `"Major concerns"`,
+  `"Undetected"`, `"Suspected"`, `"Not applicable"`, `"Not assessed"`,
+  `"High"`, `"Moderate"`, `"Low"`, `"Very low"`. Example:
+  `colors = c(High = "darkgreen")`.
+
+- wrap.width:
+
+  column headers are wrapped onto several lines at about this many
+  characters, so they do not overlap; `Inf` keeps them on one line.
+  Default 12.
+
 ## Value
 
 ggplot object
+
+## Details
+
+To plot GRADE result.
 
 ## Examples
 
@@ -51,53 +93,54 @@ ldt1 <- dat_d$ldt1
 trt1$description <- factor(trt1$description, trt1$description)
 ldt1$study <- factor(ldt1$study, unique(ldt1$study))
 
-bmt1 <- model_gemtc(
-  long.data = ldt1,
-  id.treatments = trt1,
-  reference = "A",
-  outcome = "HR",
-  mtc.n.adapt = 5000, mtc.n.iter = 10000, mtc.thin = 20
-)
-#> Compiling model graph
-#>    Resolving undeclared variables
-#>    Allocating nodes
-#> Graph information:
-#>    Fully observed stochastic nodes: 34
-#>    Unobserved stochastic nodes: 43
-#>    Total graph size: 642
-#> 
-#> Initializing model
-#> 
-
-nmt1 <- model_netmeta(
-  long.data = ldt1,
-  treatment = ldt1$treatment,
-  id.treatments = trt1,
-  reference = "A",
-  outcome = "HR"
-)
-
-name1 <- NULL
-for (i in 1:(length(trt1$id) - 1)) {
-  name1 <- c(name1, paste0(trt1$id[i], ":", trt1$id[-(1:i)]))
-}
-
-study.CM1 <- studyCM_matrix(name1, nmt1)
+nmt1 <- model_netmeta(ldt1, trt1, reference = "A", outcome = "HR")
+study.CM1 <- studyCM_matrix(nmt1)
 
 data(assess)
-
 RB.comp1 <- rep(0, nrow(study.CM1)) # 1 Yes, 0 no
 
-RESULT.B1 <- GRADE_table(
+## frequentist
+RESULT.F1 <- GRADE_table(
   study.CM1,
-  bmt1,
-  nmt1,
+  nmt = nmt1,
   rob = assess$ROB, ## define Rob per study
   ind = assess$IND, ## define Indirectness per study
   report.bias = RB.comp1,
-  effect.size = "ratio",
+  clinical.effect.size = 1.25
+)
+GRADE_plot(RESULT.F1, font.family = "sans")
+
+
+## with treatment names and a title
+GRADE_plot(RESULT.F1, title = "Frequentist NMA")
+
+
+## Bayesian
+bmt1 <- model_gemtc(
+  data = ldt1,
+  id.treatments = trt1,
+  reference = "A",
+  outcome = "HR",
+  mtc.n.adapt = 500, mtc.n.iter = 100, mtc.thin = 2
+)
+#> Compiling model graph
+#>    Resolving undeclared variables
+#>    Allocating nodes
+#> Graph information:
+#>    Fully observed stochastic nodes: 34
+#>    Unobserved stochastic nodes: 43
+#>    Total graph size: 642
+#> 
+#> Initializing model
+#> 
+RESULT.B1 <- GRADE_table(
+  study.CM1,
+  bmt = bmt1,
+  rob = assess$ROB,
+  ind = assess$IND,
+  report.bias = RB.comp1,
   clinical.effect.size = 1.25,
-  model = "Bayes"
+  nodesplit.args = list(n.adapt = 500, n.iter = 1000, thin = 2)
 )
 #> Compiling model graph
 #>    Resolving undeclared variables
@@ -159,7 +202,6 @@ RESULT.B1 <- GRADE_table(
 #> 
 #> Initializing model
 #> 
-
-GRADE_plot(RESULT.B1, font.size = 4, lab.size = 12, font.family = "sans")
+GRADE_plot(RESULT.B1, treatments = trt1, title = "Bayesian NMA")
 
 ```

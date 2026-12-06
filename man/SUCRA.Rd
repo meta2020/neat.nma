@@ -2,20 +2,57 @@
 % Please edit documentation in R/SUCRA.R
 \name{SUCRA}
 \alias{SUCRA}
-\title{SUCRA from bayesian model}
+\title{SUCRA from Bayesian or frequentist models}
 \usage{
-SUCRA(bmt, digits = 3)
+SUCRA(
+  x,
+  digits = 3,
+  lower.better = TRUE,
+  method = c("SUCRA", "P-score"),
+  nsim = 1000,
+  bmt = NULL
+)
 }
 \arguments{
-\item{bmt}{result from model_gemtc}
+\item{x}{the model: the result of \code{model_gemtc()}, \code{from_gemtc()},
+\code{model_netmeta()} or \code{from_netmeta()}, or a \code{netmeta} or
+\code{mtc.result} object.}
 
-\item{digits}{digits of the result}
+\item{digits}{digits of the result.}
+
+\item{lower.better}{logical; TRUE (default) if lower values of the effect
+are better (e.g. a hazard ratio for death), FALSE if higher values are better.}
+
+\item{method}{for frequentist models: \code{"SUCRA"} (default) or
+\code{"P-score"}. Ignored for Bayesian models.}
+
+\item{nsim}{for frequentist SUCRA: the number of simulations, default 1000.
+Use \code{set.seed()} before for reproducible values.}
+
+\item{bmt}{old name of \code{x}, kept for old code.}
 }
 \value{
-SUCRA result
+A data.frame with columns \code{id}, \code{treatment} (the
+description) and \code{sucra}, one row per treatment, as used by
+\code{\link{forest_SUCRA_plot}} and \code{\link{net_score_plot}}.
 }
 \description{
-To calculate SUCRA from bayesian model.
+The surface under the cumulative ranking curve (SUCRA) of each
+treatment: 1 if it is surely the best, 0 if it is surely the worst.
+\itemize{
+  \item Bayesian models (\code{\link{model_gemtc}}, \code{\link{from_gemtc}}
+    or a result of \code{gemtc::mtc.run()}): from the posterior rank
+    probabilities, \code{gemtc::rank.probability()}.
+  \item Frequentist models (\code{\link{model_netmeta}},
+    \code{\link{from_netmeta}} or a \code{netmeta} object): by default from
+    rank probabilities simulated with \code{netmeta::rankogram()}; with
+    \code{method = "P-score"}, the P-scores of \code{netmeta::netrank()}, the
+    frequentist analogue of SUCRA, computed without simulation.
+}
+}
+\details{
+To calculate SUCRA from a Bayesian (gemtc) or frequentist (netmeta) network
+meta-analysis.
 }
 \examples{
 data(dat_d)
@@ -25,16 +62,20 @@ ldt1 <- dat_d$ldt1
 trt1$description <- factor(trt1$description, trt1$description)
 ldt1$study <- factor(ldt1$study, unique(ldt1$study))
 
+## frequentist
+nmt1 <- model_netmeta(ldt1, trt1, reference = "A", outcome = "HR")
+set.seed(1)
+SUCRA(nmt1)
+SUCRA(nmt1, method = "P-score")
+
+## Bayesian
 bmt1 <- model_gemtc(
-  long.data = ldt1,
+  data = ldt1,
   id.treatments = trt1,
   reference = "A",
   outcome = "HR",
   mtc.n.adapt = 5000, mtc.n.iter = 10000, mtc.thin = 20
 )
-
-# View(bmt1)
-
 SUCRA(bmt1)
 
 }

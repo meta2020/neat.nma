@@ -12,7 +12,10 @@ funnel_plot(
   cap,
   x1,
   x2,
-  font.family = NULL
+  font.family = NULL,
+  point.size = 3,
+  point.shape = NULL,
+  point.color = NULL
 )
 }
 \arguments{
@@ -39,6 +42,16 @@ device. A system font name works with the ragg devices
 the default Windows device register it first, e.g.
 \code{windowsFonts("Times New Roman" = windowsFont("Times New Roman"))},
 and for \code{pdf()} use \code{cairo_pdf()} instead.}
+
+\item{point.size}{size of the points. Default 3.}
+
+\item{point.shape}{shapes of the points (R \code{pch} numbers, 0-25), one per
+comparison: a single value for all, a vector in the order of the legend, or
+a vector named by comparison (e.g. \code{c("AA:BB" = 16)}). NULL (default)
+uses shapes 1, 2, 3, ... for the comparisons.}
+
+\item{point.color}{colours of the points, given in the same ways as
+\code{point.shape}. NULL (default) uses the ggplot2 default colours.}
 }
 \value{
 plot and ggplot objects
@@ -78,6 +91,14 @@ funnel_plot(
   x2 = 3,
   cap = "HR",
   font.family = "serif"
+)
+
+## filled points, all black, smaller
+funnel_plot(
+  nmt.lab1,
+  font.size = 10, text.size = 4, text.x.position = 0,
+  x1 = -1, x2 = 3, cap = "HR",
+  point.size = 2, point.shape = 16, point.color = "black"
 )
 
 }

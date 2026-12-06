@@ -4,14 +4,24 @@
 \alias{GRADE_plot}
 \title{GRADE plot}
 \usage{
-GRADE_plot(RESULT, font.size, lab.size, font.family = NULL)
+GRADE_plot(
+  RESULT,
+  font.size = 4,
+  lab.size = 12,
+  font.family = NULL,
+  title = NULL,
+  treatments = NULL,
+  colors = NULL,
+  wrap.width = 12
+)
 }
 \arguments{
-\item{RESULT}{GRADE matrix result}
+\item{RESULT}{the object returned by \code{\link{GRADE_table}} (from a
+netmeta or a gemtc model).}
 
-\item{font.size}{font size}
+\item{font.size}{size of the text in the cells. Default 4.}
 
-\item{lab.size}{text size}
+\item{lab.size}{size of the row and column labels. Default 12.}
 
 \item{font.family}{font family for all text in the plot, e.g. "serif",
 "sans", "mono", or a system font such as "Times New Roman" or "Arial".
@@ -22,11 +32,32 @@ device. A system font name works with the ragg devices
 the default Windows device register it first, e.g.
 \code{windowsFonts("Times New Roman" = windowsFont("Times New Roman"))},
 and for \code{pdf()} use \code{cairo_pdf()} instead.}
+
+\item{title}{optional title of the plot, e.g. \code{"Frequentist NMA"}.}
+
+\item{treatments}{optional treatment table (columns \code{id} and
+\code{description}, e.g. \code{trt1}): row labels then show the treatment
+descriptions (\code{"AA:BB"}) instead of the ids (\code{"A:B"}).}
+
+\item{colors}{colours of the ratings, as a named vector overriding any of
+the defaults: \code{"No concerns"}, \code{"Some concerns"},
+\code{"Major concerns"}, \code{"Undetected"}, \code{"Suspected"},
+\code{"Not applicable"}, \code{"Not assessed"}, \code{"High"}, \code{"Moderate"}, \code{"Low"},
+\code{"Very low"}. Example: \code{colors = c(High = "darkgreen")}.}
+
+\item{wrap.width}{column headers are wrapped onto several lines at about
+this many characters, so they do not overlap; \code{Inf} keeps them on
+one line. Default 12.}
 }
 \value{
 ggplot object
 }
 \description{
+A coloured table of the GRADE (CINeMA-type) ratings from
+\code{\link{GRADE_table}}, for a frequentist or a Bayesian model: one row
+per comparison, one column per domain and the overall confidence rating.
+}
+\details{
 To plot GRADE result.
 }
 \examples{
@@ -38,45 +69,43 @@ ldt1 <- dat_d$ldt1
 trt1$description <- factor(trt1$description, trt1$description)
 ldt1$study <- factor(ldt1$study, unique(ldt1$study))
 
-bmt1 <- model_gemtc(
-  long.data = ldt1,
-  id.treatments = trt1,
-  reference = "A",
-  outcome = "HR",
-  mtc.n.adapt = 5000, mtc.n.iter = 10000, mtc.thin = 20
-)
-
-nmt1 <- model_netmeta(
-  long.data = ldt1,
-  treatment = ldt1$treatment,
-  id.treatments = trt1,
-  reference = "A",
-  outcome = "HR"
-)
-
-name1 <- NULL
-for (i in 1:(length(trt1$id) - 1)) {
-  name1 <- c(name1, paste0(trt1$id[i], ":", trt1$id[-(1:i)]))
-}
-
-study.CM1 <- studyCM_matrix(name1, nmt1)
+nmt1 <- model_netmeta(ldt1, trt1, reference = "A", outcome = "HR")
+study.CM1 <- studyCM_matrix(nmt1)
 
 data(assess)
-
 RB.comp1 <- rep(0, nrow(study.CM1)) # 1 Yes, 0 no
 
-RESULT.B1 <- GRADE_table(
+## frequentist
+RESULT.F1 <- GRADE_table(
   study.CM1,
-  bmt1,
-  nmt1,
+  nmt = nmt1,
   rob = assess$ROB, ## define Rob per study
   ind = assess$IND, ## define Indirectness per study
   report.bias = RB.comp1,
-  effect.size = "ratio",
-  clinical.effect.size = 1.25,
-  model = "Bayes"
+  clinical.effect.size = 1.25
 )
+GRADE_plot(RESULT.F1, font.family = "sans")
 
-GRADE_plot(RESULT.B1, font.size = 4, lab.size = 12, font.family = "sans")
+## with treatment names and a title
+GRADE_plot(RESULT.F1, title = "Frequentist NMA")
+
+## Bayesian
+bmt1 <- model_gemtc(
+  data = ldt1,
+  id.treatments = trt1,
+  reference = "A",
+  outcome = "HR",
+  mtc.n.adapt = 500, mtc.n.iter = 100, mtc.thin = 2
+)
+RESULT.B1 <- GRADE_table(
+  study.CM1,
+  bmt = bmt1,
+  rob = assess$ROB,
+  ind = assess$IND,
+  report.bias = RB.comp1,
+  clinical.effect.size = 1.25,
+  nodesplit.args = list(n.adapt = 500, n.iter = 1000, thin = 2)
+)
+GRADE_plot(RESULT.B1, treatments = trt1, title = "Bayesian NMA")
 
 }

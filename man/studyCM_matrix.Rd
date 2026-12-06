@@ -2,27 +2,43 @@
 % Please edit documentation in R/studyCM_matrix.R
 \name{studyCM_matrix}
 \alias{studyCM_matrix}
-\title{Contribution matrix of frequentist net-meta}
+\title{Contribution matrix of a network meta-analysis}
 \usage{
-studyCM_matrix(comp.all = NULL, nmt, model = c("random", "common"))
+studyCM_matrix(x = NULL, comp.all = NULL, model = NULL, nmt = NULL, bmt = NULL)
 }
 \arguments{
-\item{comp.all}{character vector of comparisons, written "trt1:trt2" with the
-treatment ids used in \code{nmt}. Default: all pairwise comparisons.}
+\item{x}{the model: the result of \code{model_netmeta()},
+\code{from_netmeta()}, \code{model_gemtc()} or \code{from_gemtc()}, or a
+\code{netmeta} or \code{mtc.result} object.}
 
-\item{nmt}{results from model_netmeta function}
+\item{comp.all}{optional character vector of comparisons, written
+\code{"t1:t2"} with treatment ids (either direction). If NULL (default),
+all pairs of treatments, in the order of the treatment table:
+\code{"A:B", "A:C", ..., "H:I"}.}
 
-\item{model}{"random" (default; uses tau of \code{nmt}) or "common" (tau = 0)}
+\item{model}{\code{"random"} or \code{"common"}; if NULL, as in the fitted
+model (\code{random}/\code{common} in netmeta, \code{linearModel} in gemtc).}
+
+\item{nmt, bmt}{old ways to give the model (\code{studyCM_matrix(nmt = ...)});
+use \code{x} instead.}
 }
 \value{
-A data.frame with one row per comparison in \code{comp.all} and
-one column per study (in the order of \code{nmt$studies}); each row sums to 100.
+A data.frame with one row per comparison (row names
+\code{"t1:t2"}) and one column per study; each row sums to 100.
 }
 \description{
 Percentage contribution of each study to each network estimate,
 following the flow decomposition of the hat matrix
 (Papakonstantinou et al., 2018, F1000Research 7:610), ported from
 \url{https://github.com/esm-ispm-unibe-ch/flow_contribution}.
+
+For a frequentist model (\code{netmeta}) the hat matrix of the fitted model
+is used. A Bayesian model (\code{gemtc}) has no hat matrix, so the same
+network is refitted with \code{netmeta::netmeta()} using the posterior
+median of the between-study standard deviation (\code{sd.d}) of the gemtc
+model as fixed heterogeneity (0 for a fixed-effect model), and its hat
+matrix is decomposed: the studies are weighted as in an inverse-variance
+model with the Bayesian heterogeneity.
 }
 \details{
 To calculate the contribution matrix.
@@ -36,19 +52,22 @@ ldt1 <- dat_d$ldt1
 trt1$description <- factor(trt1$description, trt1$description)
 ldt1$study <- factor(ldt1$study, unique(ldt1$study))
 
-nmt1 <- model_netmeta(
-  long.data = ldt1,
-  treatment = ldt1$treatment,
+## frequentist
+nmt1 <- model_netmeta(ldt1, trt1, reference = "A", outcome = "HR")
+study.CM1 <- studyCM_matrix(nmt1)
+round(study.CM1[1:3, ], 1)
+
+## only some comparisons
+studyCM_matrix(nmt1, comp.all = c("A:B", "B:C"))
+
+## Bayesian
+bmt1 <- model_gemtc(
+  data = ldt1,
   id.treatments = trt1,
   reference = "A",
-  outcome = "HR"
+  outcome = "HR",
+  mtc.n.adapt = 500, mtc.n.iter = 100, mtc.thin = 2
 )
-
-name1 <- NULL
-for (i in 1:(length(trt1$id) - 1)) {
-  name1 <- c(name1, paste0(trt1$id[i], ":", trt1$id[-(1:i)]))
-}
-
-study.CM1 <- studyCM_matrix(name1, nmt1)
+study.CM.B1 <- studyCM_matrix(bmt1)
 
 }

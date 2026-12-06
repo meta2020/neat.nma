@@ -2,47 +2,146 @@
 % Please edit documentation in R/GRADE_table.R
 \name{GRADE_table}
 \alias{GRADE_table}
-\title{GRADE table}
+\alias{print.GRADE_table}
+\title{GRADE table (CINeMA)}
 \usage{
 GRADE_table(
   study.CM,
-  bmt,
-  nmt,
+  bmt = NULL,
+  nmt = NULL,
   rob,
   ind,
   report.bias,
-  effect.size = c("diff", "ratio"),
+  effect.size = NULL,
   clinical.effect.size,
-  model = c("Bayes", "Freq"),
-  imput.global.p = FALSE
+  model = NULL,
+  bias.rule = c("average", "majority", "highest"),
+  ind.rule = bias.rule,
+  rating = c("cinema", "legacy"),
+  imput.global.p = TRUE,
+  netsplit.method = "Back-calculation",
+  nodesplit = NULL,
+  nodesplit.args = list()
 )
+
+\method{print}{GRADE_table}(x, ...)
 }
 \arguments{
-\item{study.CM}{contribution matrix from sutdyCM_matrix}
+\item{study.CM}{contribution matrix from \code{studyCM_matrix()}; its row
+names are the comparisons, written \code{"t1:t2"} with treatment ids.}
 
-\item{bmt}{result from bayesian net-meta model_gemtc}
+\item{bmt}{result of \code{model_gemtc()} or \code{from_gemtc()}; needed for
+\code{model = "Bayes"}}
 
-\item{nmt}{result from frequentist net-meta model_netmmeta}
+\item{nmt}{result of \code{model_netmeta()} or \code{from_netmeta()}; needed
+for \code{model = "Freq"}. With \code{model = "Bayes"} it is used, if given,
+for the design-by-treatment test.}
 
-\item{rob}{risk of bias}
+\item{rob}{(required) risk of bias of each study, in the order of the
+columns of \code{study.CM}: 1 low, 2 some concerns, 3 high (the labels
+\code{"low"}, \code{"some concerns"}, \code{"high"} also work). No missing values.}
 
-\item{ind}{indirectness}
+\item{ind}{(required) indirectness of each study, coded as \code{rob}, in
+the same order}
 
-\item{report.bias}{reported bias}
+\item{report.bias}{(required) reporting bias of each comparison (rows of
+\code{study.CM}): 0 (or \code{FALSE}, \code{"undetected"}) or 1 (\code{TRUE},
+\code{"suspected"}); a single value is used for all comparisons}
 
-\item{effect.size}{two types: "diff": difference; "ratio": ratio}
+\item{effect.size}{\code{"diff"} (MD) or \code{"ratio"} (HR, RR, OR); if NULL,
+taken from the outcome of the model}
 
-\item{clinical.effect.size}{clinical effect size}
+\item{clinical.effect.size}{(required) the clinically important effect, one
+number on the natural scale: a ratio > 0 and not 1 (e.g. 1.25; 0.8 gives the
+same thresholds), or a mean difference other than 0 (e.g. 0.5; its size is used)}
 
-\item{model}{"Bayes": Bayesian net-meta model or}
+\item{model}{\code{"Bayes"} or \code{"Freq"}; if NULL, \code{"Bayes"} when
+\code{bmt} is given, otherwise \code{"Freq"}}
 
-\item{imput.global.p}{whether to impute p value of inconsistency}
+\item{bias.rule}{how study risk of bias is summarised per comparison:
+\code{"average"} (default), \code{"majority"} or \code{"highest"}}
+
+\item{ind.rule}{the same for indirectness; default \code{bias.rule}}
+
+\item{rating}{overall confidence rating: \code{"cinema"} (default) or
+\code{"legacy"}; see Details}
+
+\item{imput.global.p}{use the design-by-treatment test for comparisons
+without both direct and indirect evidence, as CINeMA (default TRUE); FALSE
+leaves them "Not assessed"}
+
+\item{netsplit.method}{for \code{model = "Freq"}: the node-splitting method
+of \code{netmeta::netsplit()}; default \code{"Back-calculation"} (SIDE), as
+CINeMA; \code{"SIDDE"} is the alternative}
+
+\item{nodesplit}{for \code{model = "Bayes"}: a result of
+\code{gemtc::mtc.nodesplit()} to use, so it is not run again. If NULL, it is
+run with the likelihood, link and linear model of \code{bmt}.}
+
+\item{nodesplit.args}{for \code{model = "Bayes"} when \code{nodesplit} is NULL:
+a list of further arguments to \code{gemtc::mtc.nodesplit()}, e.g.
+\code{list(n.adapt = 5000, n.iter = 20000, thin = 10)}.}
+
+\item{x}{a \code{GRADE_table} object}
+
+\item{...}{not used}
 }
 \value{
-GRADE table matrix
+An object of class \code{"GRADE_table"} (a list; plot it with
+\code{\link{GRADE_plot}}): \code{GRADE} (the table, one row per comparison
+of \code{study.CM}), the numeric ratings \code{within.bias},
+\code{report.bias}, \code{indirectness}, \code{imprecision},
+\code{heterogeneity}, \code{incoherence} (1 no, 2 some, 3 major concerns),
+\code{downgrade} (levels down from High), the node-splitting result
+\code{inconsist}, \code{global.p} (design-by-treatment test), \code{CIs}:
+the estimates and intervals used, on the effect scale (ratios for HR, RR,
+OR), and the settings \code{model}, \code{rules}.
 }
 \description{
-To calculate the GRADE table.
+Rates each comparison on the six CINeMA domains with the rules
+programmed in the CINeMA web application
+(\url{https://github.com/tpapak/cinema}; Nikolakopoulou et al. 2020,
+PLoS Med 17:e1003082; Papakonstantinou et al. 2020, Campbell Syst Rev
+16:e1080), and gives an overall confidence rating:
+\describe{
+  \item{Within-study bias, indirectness}{the study judgements summarised
+    with the contribution matrix \code{study.CM}: \code{"average"} (scores
+    1, 2, 3 weighted by the percentage contributions, rounded),
+    \code{"majority"} (the level with the largest contribution) or
+    \code{"highest"} (the highest level that contributes).}
+  \item{Reporting bias}{as given in \code{report.bias}.}
+  \item{Imprecision}{the 95\% CI (CrI) against the clinically important
+    effects: no concerns if it stays on the side of the estimate or within
+    the range of equivalence, some concerns if it crosses the null, major
+    concerns if it also reaches the clinically important effect on the other
+    side.}
+  \item{Heterogeneity}{the 95\% prediction interval compared with the CI:
+    concerns when the PI crosses more of these limits than the CI does (see
+    \code{heter()}). For the Bayesian model the PI comes from the posterior
+    draws, adding the between-study SD.}
+  \item{Incoherence}{comparisons with direct and indirect evidence: no
+    concerns if the node-splitting p >= 0.10, otherwise the direct and
+    indirect CIs compared over three regions (below, within, above the
+    range of equivalence). Other comparisons: the design-by-treatment test,
+    p > 0.10 no, 0.05-0.10 some, <= 0.05 major concerns; "Not assessed" if
+    it cannot be estimated (no closed loops).}
+}
+For ratio outcomes (HR, RR, OR) everything is compared on the log scale,
+i.e. against \code{log(clinical.effect.size)}, as CINeMA's bounds
+\code{1/x} and \code{x}.
+
+CINeMA itself leaves the overall rating to the reviewer. With
+\code{rating = "cinema"} the rating follows the guidance of the CINeMA
+paper: start at High, go down one level for each "Some concerns" or
+"Suspected", two levels for each "Major concerns", not below Very low. The
+paper stresses the domains are not strictly additive (e.g. indirectness
+and incoherence are related), so review the ratings; they can be changed in
+\code{$GRADE}. \code{rating = "legacy"} keeps the score of earlier
+versions of this package.
+}
+\details{
+To calculate the GRADE table of a network meta-analysis with the CINeMA
+rules, from a frequentist (netmeta) or a Bayesian (gemtc) model.
 }
 \examples{
 data(dat_d)
@@ -52,57 +151,53 @@ ldt1 <- dat_d$ldt1
 trt1$description <- factor(trt1$description, trt1$description)
 ldt1$study <- factor(ldt1$study, unique(ldt1$study))
 
-set.seed(1)
-bmt1 <- model_gemtc(
-  long.data = ldt1,
-  id.treatments = trt1,
-  reference = "A",
-  outcome = "HR",
-  mtc.n.adapt = 500, mtc.n.iter = 1000, mtc.thin = 20
-)
+nmt1 <- model_netmeta(ldt1, trt1, reference = "A", outcome = "HR")
 
-nmt1 <- model_netmeta(
-  long.data = ldt1,
-  treatment = ldt1$treatment,
-  id.treatments = trt1,
-  reference = "A",
-  outcome = "HR"
-)
-
-name1 <- NULL
-for (i in 1:(length(trt1$id) - 1)) {
-  name1 <- c(name1, paste0(trt1$id[i], ":", trt1$id[-(1:i)]))
-}
-
-study.CM1 <- studyCM_matrix(name1, nmt1)
+study.CM1 <- studyCM_matrix(nmt1)
 
 data(assess)
-
 RB.comp1 <- rep(0, nrow(study.CM1)) # 1 Yes, 0 no
 
-
+## frequentist: only nmt is needed
 RESULT.F1 <- GRADE_table(
   study.CM1,
-  bmt = bmt1,
   nmt = nmt1,
   rob = assess$ROB,
   ind = assess$IND,
   report.bias = RB.comp1,
-  effect.size = "ratio",
+  clinical.effect.size = 1.25
+)
+RESULT.F1
+
+## other CINeMA rules for within-study bias
+RESULT.F2 <- GRADE_table(
+  study.CM1,
+  nmt = nmt1,
+  rob = assess$ROB,
+  ind = assess$IND,
+  report.bias = 0,
   clinical.effect.size = 1.25,
-  model = "Freq"
+  bias.rule = "majority"
+)
+
+## Bayesian: only bmt is needed (study.CM still comes from netmeta)
+set.seed(1)
+bmt1 <- model_gemtc(
+  data = ldt1,
+  id.treatments = trt1,
+  reference = "A",
+  outcome = "HR",
+  mtc.n.adapt = 500, mtc.n.iter = 100, mtc.thin = 2
 )
 
 RESULT.B1 <- GRADE_table(
   study.CM1,
-  bmt1,
-  nmt1,
-  rob = assess$ROB, ## define Rob per study
-  ind = assess$IND, ## define Indirectness per study
+  bmt = bmt1,
+  rob = assess$ROB,
+  ind = assess$IND,
   report.bias = RB.comp1,
-  effect.size = "ratio",
   clinical.effect.size = 1.25,
-  model = "Bayes"
+  nodesplit.args = list(n.adapt = 500, n.iter = 1000, thin = 2)
 )
 
 }

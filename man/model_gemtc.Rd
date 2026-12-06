@@ -5,58 +5,109 @@
 \title{Bayesian net-meta model}
 \usage{
 model_gemtc(
-  long.data,
-  id.treatments,
-  reference,
-  outcome = c("MD", "HR", "RR"),
-  mtc.n.adapt,
-  mtc.n.iter,
-  mtc.thin
+  data = NULL,
+  id.treatments = NULL,
+  reference = NULL,
+  outcome = NULL,
+  mtc.n.adapt = 500,
+  mtc.n.iter = 100,
+  mtc.thin = 2,
+  treatment = "treatment",
+  long.data = NULL,
+  ...
 )
 }
 \arguments{
-\item{long.data}{data.frame to be analyzed should be formatted in long format}
+\item{data}{the data, in one of the four forms above. Long data must have a
+column \code{study}, a treatment column (see \code{treatment}) and, by
+outcome: \code{"MD"} \code{sampleSize}, \code{mean}, \code{std.dev};
+\code{"OR"}/\code{"RR"} \code{responders}, \code{sampleSize};
+\code{"HR"} \code{responders}, \code{exposure}. Wide data uses the
+\code{pairwise()} names: \code{event}, \code{n}, \code{mean}, \code{sd},
+\code{time}, each with suffix 1 and 2, and \code{studlab} (or \code{study}).}
 
-\item{id.treatments}{data.frame to specify the id and treatments}
+\item{id.treatments}{optional data.frame with columns \code{id} and
+\code{description}. If NULL, the treatment names in the data are used for
+both. gemtc allows only letters, digits and underscores in ids.}
 
-\item{reference}{the referential id in the net-meta}
+\item{reference}{the reference treatment: an id, or a description in
+\code{id.treatments}. If NULL, the first treatment.}
 
-\item{outcome}{the outcome should be MD-mean difference, HR-hazard ratio, and RR-risk ratio}
+\item{outcome}{\code{"MD"} mean difference, \code{"OR"} odds ratio,
+\code{"RR"} risk ratio or \code{"HR"} hazard ratio. Needed for long and wide
+data; for contrast-level data it is taken from an \code{sm} column or the
+\code{pairwise()} attribute if not given.}
 
-\item{mtc.n.adapt}{the number of adaptation (or tuning, burn-in) iterations,
-default is 5000, which means to discard 1-5000 of the iterations.}
+\item{mtc.n.adapt}{the number of adaptation (burn-in) iterations, default 500.}
 
-\item{mtc.n.iter}{the number of simulation iteration, default is 10000,
-which means to perform 10000 simulations}
+\item{mtc.n.iter}{the number of iterations after burn-in, default 100.}
 
-\item{mtc.thin}{default is 20,
-which means to extract 20th value;
-details in mtc.run from gemtc package}
+\item{mtc.thin}{thinning interval, default 2 (keep every 2nd draw);
+details in \code{mtc.run()} from gemtc.}
+
+\item{treatment}{for long data: the name of the treatment column (default
+\code{"treatment"}) or a vector with one treatment per row.}
+
+\item{long.data}{deprecated name of \code{data}, kept for old code.}
+
+\item{...}{further arguments passed to \code{gemtc::mtc.model()}, e.g.
+\code{linearModel = "fixed"}, \code{n.chain}, \code{hy.prior} or
+\code{om.scale}. They override the defaults \code{type = "consistency"},
+\code{linearModel = "random"}.}
 }
 \value{
-Summary list of the results
+A list with \code{mtc.net}, \code{mtc.model}, \code{mtc.run},
+\code{relative.effect} (summary of the effects against the reference),
+\code{outcome}, \code{treatment} (treatment table) and \code{ref.treatment}.
+Effects of ratio outcomes (OR, RR, HR) are on the log scale.
 }
 \description{
-This function is the warpper of mtc.network, mtc.model, mtc.run,
-and relative.effect from gemtc package.
-R packgae gemtc and rjags are required.
+A wrapper of \code{mtc.network()}, \code{mtc.model()},
+\code{mtc.run()} and \code{relative.effect()} from the gemtc package
+(which needs JAGS and the rjags package). The data can be given as:
+\enumerate{
+  \item long (arm-level) data, one row per study arm (gemtc's \code{data.ab});
+  \item wide data, one row per comparison with columns \code{treat1},
+    \code{treat2} and arm-level columns ending in 1 and 2 (e.g.
+    \code{event1}, \code{n1}, \code{event2}, \code{n2}), such as the output of
+    \code{meta::pairwise()}; it is turned back into arm-level data;
+  \item contrast-level data with columns \code{TE}, \code{seTE},
+    \code{treat1}, \code{treat2} and \code{studlab} (as for
+    \code{netmeta()}); it is turned into gemtc's relative-effect format
+    (\code{data.re}), including multi-arm studies;
+  \item an \code{mtc.network} object.
+}
 }
 \examples{
-
 data(dat_d)
 trt1 <- dat_d$trt1
 ldt1 <- dat_d$ldt1
-
 trt1$description <- factor(trt1$description, trt1$description)
 ldt1$study <- factor(ldt1$study, unique(ldt1$study))
 
+## 1. long (arm-level) data
 set.seed(1)
 bmt1 <- model_gemtc(
-  long.data = ldt1,
+  data = ldt1,
   id.treatments = trt1,
   reference = "A",
   outcome = "HR",
-  mtc.n.adapt = 500, mtc.n.iter = 1000, mtc.thin = 20
+  mtc.n.adapt = 5000, mtc.n.iter = 10000, mtc.thin = 20
+)
+
+
+## 2. wide data, e.g. from meta::pairwise()
+p1 <- meta::pairwise(
+  treat = treatment, event = responders, time = exposure,
+  studlab = study, data = ldt1, sm = "IRR"
+)
+bmt2 <- model_gemtc(p1, trt1, reference = "A", outcome = "HR")
+
+## 3. contrast-level data (as for netmeta), with a fixed-effect model
+data(Senn2013, package = "netmeta")
+bmt3 <- model_gemtc(Senn2013,
+  reference = "plac", outcome = "MD",
+  linearModel = "fixed"
 )
 
 }

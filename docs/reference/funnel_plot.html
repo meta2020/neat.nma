@@ -53,7 +53,10 @@
 <span>  <span class="va">cap</span>,</span>
 <span>  <span class="va">x1</span>,</span>
 <span>  <span class="va">x2</span>,</span>
-<span>  font.family <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  font.family <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  point.size <span class="op">=</span> <span class="fl">3</span>,</span>
+<span>  point.shape <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  point.color <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -100,6 +103,22 @@ the default Windows device register it first, e.g.
 <code>windowsFonts("Times New Roman" = windowsFont("Times New Roman"))</code>,
 and for <code><a href="https://rdrr.io/r/grDevices/pdf.html" class="external-link">pdf()</a></code> use <code><a href="https://rdrr.io/r/grDevices/cairo.html" class="external-link">cairo_pdf()</a></code> instead.</p></dd>
 
+
+<dt id="arg-point-size">point.size<a class="anchor" aria-label="anchor" href="#arg-point-size"></a></dt>
+<dd><p>size of the points. Default 3.</p></dd>
+
+
+<dt id="arg-point-shape">point.shape<a class="anchor" aria-label="anchor" href="#arg-point-shape"></a></dt>
+<dd><p>shapes of the points (R <code>pch</code> numbers, 0-25), one per
+comparison: a single value for all, a vector in the order of the legend, or
+a vector named by comparison (e.g. <code>c("AA:BB" = 16)</code>). NULL (default)
+uses shapes 1, 2, 3, ... for the comparisons.</p></dd>
+
+
+<dt id="arg-point-color">point.color<a class="anchor" aria-label="anchor" href="#arg-point-color"></a></dt>
+<dd><p>colours of the points, given in the same ways as
+<code>point.shape</code>. NULL (default) uses the ggplot2 default colours.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -141,6 +160,14 @@ and for <code><a href="https://rdrr.io/r/grDevices/pdf.html" class="external-lin
 <span class="r-in"><span>  font.family <span class="op">=</span> <span class="st">"serif"</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="funnel_plot-1.png" alt="" width="700" height="433"></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co">## filled points, all black, smaller</span></span></span>
+<span class="r-in"><span><span class="fu">funnel_plot</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  <span class="va">nmt.lab1</span>,</span></span>
+<span class="r-in"><span>  font.size <span class="op">=</span> <span class="fl">10</span>, text.size <span class="op">=</span> <span class="fl">4</span>, text.x.position <span class="op">=</span> <span class="fl">0</span>,</span></span>
+<span class="r-in"><span>  x1 <span class="op">=</span> <span class="op">-</span><span class="fl">1</span>, x2 <span class="op">=</span> <span class="fl">3</span>, cap <span class="op">=</span> <span class="st">"HR"</span>,</span></span>
+<span class="r-in"><span>  point.size <span class="op">=</span> <span class="fl">2</span>, point.shape <span class="op">=</span> <span class="fl">16</span>, point.color <span class="op">=</span> <span class="st">"black"</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="funnel_plot-2.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span></span></span>
 </code></pre></div>

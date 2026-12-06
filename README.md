@@ -14,23 +14,23 @@ meta-analysis (NMA). It fits the same network with
 - a **Bayesian** model (wrapper of `gemtc::mtc.run()`, via JAGS),
 
 and turns the results into publication-ready output: forest plots with
-effect tables, forest plots with SUCRA, a network graph coloured by
-SUCRA, comparison-adjusted funnel plots, study-contribution matrices,
-risk-of-bias bar charts, and a CINeMA/GRADE-type certainty table and
-plot.
+effect tables and SUCRA, a network graph coloured by SUCRA,
+comparison-adjusted funnel plots, study-contribution matrices,
+risk-of-bias bar charts, and a certainty-of-evidence table and plot with
+the CINeMA rules. Every function after the model step accepts either
+model, or both.
 
-| Step                                      | Function                        |
-|-------------------------------------------|---------------------------------|
-| Frequentist NMA                           | `model_netmeta()`               |
-| Bayesian NMA                              | `model_gemtc()`                 |
-| Ranking (Bayesian)                        | `SUCRA()`                       |
-| Forest plot + effect table                | `forest_table_plot()`           |
-| Forest plot + SUCRA                       | `forest_SUCRA_plot()`           |
-| Network graph + SUCRA                     | `net_score_plot()`              |
-| Comparison-adjusted funnel plot           | `funnel_plot()`                 |
-| Study contribution matrix                 | `studyCM_matrix()`              |
-| Risk of bias / indirectness by comparison | `RoB_plot()`                    |
-| Certainty of evidence                     | `GRADE_table()`, `GRADE_plot()` |
+| Step | Function |
+|----|----|
+| Frequentist NMA | `model_netmeta()`, or `from_netmeta()` for a fitted `netmeta` object |
+| Bayesian NMA | `model_gemtc()`, or `from_gemtc()` for a fitted `gemtc` result |
+| Ranking (SUCRA, P-score) | `SUCRA()` |
+| Forest plot + effect table (+ SUCRA) | `forest_table_plot()`, `forest_SUCRA_plot()` |
+| Network graph + SUCRA | `net_score_plot()` |
+| Comparison-adjusted funnel plot | `funnel_plot()` |
+| Study contribution matrix | `studyCM_matrix()` |
+| Risk of bias / indirectness by comparison | `RoB_plot()` |
+| Certainty of evidence (CINeMA) | `GRADE_table()`, `GRADE_plot()` |
 
 ## Installation
 
@@ -96,17 +96,17 @@ head(assess)
 #> 6     6 Hel20   3   1
 ```
 
-The outcome is analysed as a hazard ratio (`outcome = "HR"`); the
-reference treatment is `A`. For mean differences use `outcome = "MD"`
-(columns `n`, `mean`, `sd`), and for risk ratios `outcome = "RR"`
-(columns `responders`, `n`).
+The outcome is analysed as a hazard ratio (`outcome = "HR"`, columns
+`responders` and `exposure`); the reference treatment is `A`. For mean
+differences use `outcome = "MD"` (columns `sampleSize`, `mean`,
+`std.dev`), and for odds or risk ratios `outcome = "OR"` or `"RR"`
+(columns `responders`, `sampleSize`).
 
 ## 1. Frequentist network meta-analysis
 
 ``` r
 nmt1 <- model_netmeta(
-  long.data     = ldt1,
-  treatment     = ldt1$treatment,
+  data          = ldt1,
   id.treatments = trt1,
   reference     = "A",
   outcome       = "HR"
@@ -135,6 +135,12 @@ c(tau2 = nmt1$tau2, I2 = nmt1$I2, Q = nmt1$Q, p.Q = nmt1$pval.Q)
 #> 2.468372e-01 7.772396e-01 4.040216e+01 6.423927e-06
 ```
 
+`model_netmeta()` also takes the output of `meta::pairwise()`,
+contrast-level data (`TE`, `seTE`, `treat1`, `treat2`, `studlab`), or a
+fitted `netmeta` object; further arguments go to `netmeta::netmeta()`. A
+model fitted with `netmeta()` yourself can be used with
+`from_netmeta()`.
+
 All eight treatments have a hazard ratio above 1 compared with A,
 i.e. more events than A; the 95% confidence interval excludes 1 only for
 C and I. Between-study heterogeneity is substantial (I² = 78%, τ² =
@@ -145,13 +151,18 @@ C and I. Between-study heterogeneity is substantial (I² = 78%, τ² =
 ``` r
 set.seed(1)
 bmt1 <- model_gemtc(
-  long.data     = ldt1,
+  data          = ldt1,
   id.treatments = trt1,
   reference     = "A",
   outcome       = "HR",
   mtc.n.adapt = 5000, mtc.n.iter = 10000, mtc.thin = 20
 )
 ```
+
+`model_gemtc()` takes long (arm-level), wide (`pairwise()` output) or
+contrast-level data; further arguments go to `gemtc::mtc.model()`, e.g.
+`linearModel = "fixed"`. A result of `gemtc::mtc.run()` can be used with
+`from_gemtc()`.
 
 ``` r
 ## posterior HR (95% credible interval) vs the reference
@@ -162,44 +173,52 @@ round(exp(cbind(
   upper = re$quantiles[, "97.5%"]
 )), 2)
 #>         HR lower upper
-#> d.A.B 1.11  0.61  2.05
-#> d.A.C 5.06  0.93 30.53
-#> d.A.D 2.97  0.59 15.98
-#> d.A.E 2.78  0.64 11.85
-#> d.A.F 2.70  0.53 15.24
-#> d.A.G 3.43  0.34 39.01
-#> d.A.H 3.14  0.48 23.64
-#> d.A.I 4.74  0.87 24.69
+#> d.A.B 1.11  0.64  2.09
+#> d.A.C 5.08  0.95 31.38
+#> d.A.D 3.02  0.55 16.79
+#> d.A.E 2.81  0.64 12.41
+#> d.A.F 2.66  0.50 15.87
+#> d.A.G 3.76  0.34 38.04
+#> d.A.H 3.28  0.48 23.09
+#> d.A.I 4.82  0.86 25.48
+```
 
-## treatment ranking (SUCRA)
-sucra1 <- SUCRA(bmt1)
-sucra1
-#>   id treatment sucra
-#> 1  A        AA 0.887
-#> 2  B        BB 0.843
-#> 3  C        CC 0.189
-#> 4  D        DD 0.478
-#> 5  E        EE 0.523
-#> 6  F        FF 0.538
-#> 7  G        GG 0.400
-#> 8  H        HH 0.442
-#> 9  I        II 0.199
+## 3. Treatment ranking
+
+`SUCRA()` works with either model: from the posterior rank probabilities
+(Bayesian), or from simulated rank probabilities or P-scores
+(frequentist).
+
+``` r
+sucra1 <- SUCRA(bmt1)                       # Bayesian SUCRA
+pscore1 <- SUCRA(nmt1, method = "P-score")  # frequentist P-score
+
+merge(sucra1, pscore1, by = c("id", "treatment"), suffixes = c(".bayes", ".pscore"))
+#>   id treatment sucra.bayes sucra.pscore
+#> 1  A        AA       0.882        0.894
+#> 2  B        BB       0.840        0.848
+#> 3  C        CC       0.192        0.181
+#> 4  D        DD       0.479        0.482
+#> 5  E        EE       0.534        0.530
+#> 6  F        FF       0.559        0.554
+#> 7  G        GG       0.376        0.388
+#> 8  H        HH       0.438        0.434
+#> 9  I        II       0.200        0.188
 ```
 
 The Bayesian posterior estimates are close to the frequentist ones (MCMC
 results vary slightly from run to run). With lower hazard being better,
-AA ranks first (SUCRA = 0.887), followed by BB, while CC and II rank
+AA ranks first (SUCRA = 0.882), followed by BB, while CC and II rank
 last.
 
-## 3. Forest plots
+## 4. Forest plots
 
-Bayesian (B.HR, 95% credible interval) and frequentist (F.HR, 95%
-confidence interval; 95% prediction interval in blue) estimates side by
+Bayesian (95% credible interval, grey) and frequentist (95% confidence
+interval, black; 95% prediction interval, light grey) estimates side by
 side:
 
 ``` r
 forest_table_plot(
-  type  = "all",
   bmt   = bmt1,
   nmt   = nmt1,
   x.lab = "Hazard ratio vs AA",
@@ -210,24 +229,28 @@ forest_table_plot(
 
 <img src="man/figures/README-forest-all-1.png" alt="" width="100%" />
 
-Bayesian estimates with SUCRA:
+Give only `bmt` or only `nmt` for one model, `prediction = FALSE` to
+drop the prediction interval, and `show.sucra = TRUE` to add the SUCRA
+column. Titles, colours, line widths and point shapes and sizes can be
+changed (see `?forest_table_plot`). Bayesian estimates with SUCRA:
 
 ``` r
-forest_SUCRA_plot(
+forest_table_plot(
   bmt   = bmt1,
   sucra = sucra1,
+  show.sucra = TRUE,
   x.lab = "Hazard ratio vs AA",
   x1 = 0, x2 = 40,
   digits = 2,
-  title.size = 12, table.text.size = 4, sucra.text.size = 4,
-  labels = NULL,
-  plot.scale = 0.9
+  title.size = 12, text.size = 4
 )
 ```
 
 <img src="man/figures/README-forest-sucra-1.png" alt="" width="100%" />
 
-## 4. Network graph with SUCRA
+`forest_SUCRA_plot()` is a shortcut for the same plot.
+
+## 5. Network graph with SUCRA
 
 Node colour shows the SUCRA of each treatment; edge width is
 proportional to the number of studies.
@@ -246,22 +269,11 @@ net_score_plot(
 
 <img src="man/figures/README-net-score-1.png" alt="" width="100%" />
 
-## 5. Comparison-adjusted funnel plot
+## 6. Comparison-adjusted funnel plot
 
 ``` r
-trt1$label <- paste0(trt1$id, "-", trt1$description)
-ldt1$label <- factor(ldt1$treatment, labels = trt1$label)
-
-nmt.lab1 <- model_netmeta(
-  long.data     = ldt1[, -2],
-  treatment     = ldt1$label,
-  id.treatments = trt1,
-  reference     = trt1$label[1],
-  outcome       = "HR"
-)
-
 funnel_plot(
-  nmt.lab1,
+  nmt1,
   font.size = 10, text.size = 4,
   text.x.position = 0,
   x1 = -1, x2 = 3,
@@ -274,20 +286,18 @@ funnel_plot(
 The points are each study’s effect centred at its comparison-specific
 estimate; the shaded areas are the 95% and 99% pseudo-confidence
 regions. The funnel is roughly symmetric and Egger’s test shows no
-evidence of small-study effects.
+evidence of small-study effects. The points can be changed with
+`point.size`, `point.shape` and `point.color`, e.g.
+`funnel_plot(..., point.size = 2, point.shape = 16, point.color = "black")`.
 
-## 6. Study contributions, risk of bias and indirectness
+## 7. Study contributions, risk of bias and indirectness
 
 The contribution matrix gives the percentage contribution of each study
-to each network estimate.
+to each network estimate, for all pairs of treatments. For a Bayesian
+model use `studyCM_matrix(bmt1)`.
 
 ``` r
-comps1 <- NULL
-for (i in 1:(length(trt1$id) - 1)) {
-  comps1 <- c(comps1, paste0(trt1$id[i], ":", trt1$id[-(1:i)]))
-}
-
-study.CM1 <- studyCM_matrix(comps1, nmt1)
+study.CM1 <- studyCM_matrix(nmt1)
 round(study.CM1[1:6, 1:8], 1)
 #>     Ful20 Ras20 Rat20 Rus20 Bar20 Hel20 Pie20 Her20
 #> A:B     0   0.0   0.0     0   0.0   0.0   0.0  23.9
@@ -314,30 +324,36 @@ RoB_plot(study.CM1, assess$IND, lab.size = 10)
 
 <img src="man/figures/README-ind-1.png" alt="" width="100%" />
 
-## 7. Certainty of evidence (GRADE / CINeMA)
+## 8. Certainty of evidence (CINeMA)
 
-`GRADE_table()` rates each comparison on within-study bias, reporting
-bias, indirectness, imprecision, heterogeneity and incoherence. Here no
-comparison is suspected of reporting bias, and a hazard ratio of 1.25 is
-taken as the clinically important effect.
+`GRADE_table()` rates each comparison on the six CINeMA domains with the
+rules of the [CINeMA](https://cinema.ispm.unibe.ch/) web application:
+within-study bias and indirectness (study judgements weighted by the
+contribution matrix; `bias.rule = "average"`, `"majority"` or
+`"highest"`), reporting bias, imprecision, heterogeneity and incoherence
+(judged against the clinically important effect; node-splitting and the
+design-by-treatment test). The overall rating starts at High and goes
+down one level for each “Some concerns” or “Suspected” and two for each
+“Major concerns” (the CINeMA paper’s guidance; review it, the domains
+are not strictly additive).
+
+Here no comparison is suspected of reporting bias, and a hazard ratio of
+1.25 is taken as the clinically important effect.
 
 ``` r
-RB.comp1 <- rep(0, nrow(study.CM1))  # reporting bias: 1 = suspected, 0 = not
-
 RESULT.F1 <- GRADE_table(
-  study.CM1, bmt = bmt1, nmt = nmt1,
+  study.CM1, nmt = nmt1,
   rob = assess$ROB, ind = assess$IND,
-  report.bias = RB.comp1,
-  effect.size = "ratio", clinical.effect.size = 1.25,
-  model = "Freq"
+  report.bias = 0,                 # 1 = suspected, 0 = undetected; one value or one per comparison
+  clinical.effect.size = 1.25
 )
 
 RESULT.B1 <- GRADE_table(
-  study.CM1, bmt = bmt1, nmt = nmt1,
+  study.CM1, bmt = bmt1,
   rob = assess$ROB, ind = assess$IND,
-  report.bias = RB.comp1,
-  effect.size = "ratio", clinical.effect.size = 1.25,
-  model = "Bayes"
+  report.bias = 0,
+  clinical.effect.size = 1.25,
+  nodesplit.args = list(n.adapt = 5000, n.iter = 10000, thin = 20)
 )
 #> Compiling model graph
 #>    Resolving undeclared variables
@@ -400,44 +416,40 @@ RESULT.B1 <- GRADE_table(
 #> Initializing model
 
 ## confidence ratings, frequentist and Bayesian
+lv <- c("High", "Moderate", "Low", "Very low")
 rbind(
-  Freq  = table(factor(RESULT.F1$GRADE[, "Confidence rating"],
-                       levels = c("High", "Moderate", "Low", "Very low"))),
-  Bayes = table(factor(RESULT.B1$GRADE[, "Confidence rating"],
-                       levels = c("High", "Moderate", "Low", "Very low")))
+  Freq  = table(factor(RESULT.F1$GRADE[, "Confidence rating"], levels = lv)),
+  Bayes = table(factor(RESULT.B1$GRADE[, "Confidence rating"], levels = lv))
 )
 #>       High Moderate Low Very low
-#> Freq     1       12  23        0
-#> Bayes    0       12  24        0
+#> Freq     0        0   0       36
+#> Bayes    0        0   0       36
 
 head(RESULT.F1$GRADE)
-#>     Within-study bias Reporting bias Indirectness    Imprecision Heterogeneity
-#> A:B    Major concerns     Undetected  No concerns    No concerns Some concerns
-#> A:C     Some concerns     Undetected  No concerns    No concerns   No concerns
-#> A:D     Some concerns     Undetected  No concerns    No concerns   No concerns
-#> A:E     Some concerns     Undetected  No concerns    No concerns Some concerns
-#> A:F     Some concerns     Undetected  No concerns    No concerns Some concerns
-#> A:G     Some concerns     Undetected  No concerns Major concerns   No concerns
+#>     Within-study bias Reporting bias Indirectness    Imprecision  Heterogeneity
+#> A:B    Major concerns     Undetected  No concerns Major concerns    No concerns
+#> A:C     Some concerns     Undetected  No concerns    No concerns Major concerns
+#> A:D     Some concerns     Undetected  No concerns Major concerns    No concerns
+#> A:E     Some concerns     Undetected  No concerns Major concerns    No concerns
+#> A:F     Some concerns     Undetected  No concerns Major concerns    No concerns
+#> A:G     Some concerns     Undetected  No concerns Major concerns    No concerns
 #>        Incoherence Confidence rating
-#> A:B Not applicable               Low
-#> A:C Not applicable          Moderate
-#> A:D Not applicable          Moderate
-#> A:E Not applicable          Moderate
-#> A:F Not applicable          Moderate
-#> A:G Not applicable               Low
+#> A:B Major concerns          Very low
+#> A:C Major concerns          Very low
+#> A:D Major concerns          Very low
+#> A:E Major concerns          Very low
+#> A:F Major concerns          Very low
+#> A:G Major concerns          Very low
 ```
 
-Most of the 36 comparisons are rated low or moderate confidence, mainly
-because of within-study bias, imprecision and heterogeneity.
-
 ``` r
-GRADE_plot(RESULT.F1, font.size = 4, lab.size = 12, font.family = "sans")
+GRADE_plot(RESULT.F1, treatments = trt1, title = "Frequentist NMA", font.family = "sans")
 ```
 
 <img src="man/figures/README-grade-plot-freq-1.png" alt="" width="100%" />
 
 ``` r
-GRADE_plot(RESULT.B1, font.size = 4, lab.size = 12, font.family = "sans")
+GRADE_plot(RESULT.B1, treatments = trt1, title = "Bayesian NMA", font.family = "sans")
 ```
 
 <img src="man/figures/README-grade-plot-bayes-1.png" alt="" width="100%" />
@@ -452,6 +464,12 @@ GRADE_plot(RESULT.B1, font.size = 4, lab.size = 12, font.family = "sans")
 - Salanti G, Ades AE, Ioannidis JPA. Graphical methods and numerical
   summaries for presenting results from multiple-treatment
   meta-analysis. *J Clin Epidemiol* 2011;64:163–171.
+- Rücker G, Schwarzer G. Ranking treatments in frequentist network
+  meta-analysis works without resampling methods. *BMC Med Res Methodol*
+  2015;15:58.
 - Nikolakopoulou A, et al. CINeMA: An approach for assessing confidence
   in the results of a network meta-analysis. *PLoS Med*
   2020;17:e1003082.
+- Papakonstantinou T, et al. CINeMA: Software for semiautomated
+  assessment of the confidence in the results of network meta-analysis.
+  *Campbell Syst Rev* 2020;16:e1080.

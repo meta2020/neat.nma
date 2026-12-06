@@ -35,6 +35,8 @@ reference:
     contents:
       - model_netmeta
       - model_gemtc
+      - from_netmeta
+      - from_gemtc
       - SUCRA
 
   - title: Contribution matrix and GRADE
