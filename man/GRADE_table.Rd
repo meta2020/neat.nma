@@ -19,6 +19,7 @@ GRADE_table(
   ind.rule = bias.rule,
   rating = c("cinema", "legacy"),
   imput.global.p = TRUE,
+  no.loops = c("not assessed", "not applicable", "major"),
   netsplit.method = "Back-calculation",
   nodesplit = NULL,
   nodesplit.args = list()
@@ -69,6 +70,13 @@ same thresholds), or a mean difference other than 0 (e.g. 0.5; its size is used)
 \item{imput.global.p}{use the design-by-treatment test for comparisons
 without both direct and indirect evidence, as CINeMA (default TRUE); FALSE
 leaves them "Not assessed"}
+
+\item{no.loops}{incoherence of the comparisons without both direct and
+indirect evidence when the network has no closed loops (the
+design-by-treatment test cannot be computed): \code{"not assessed"}
+(default, as the CINeMA web application; "Not assessed", no downgrade),
+\code{"not applicable"} ("Not applicable", no downgrade) or \code{"major"}
+("Major concerns", as the CINeMA paper).}
 
 \item{netsplit.method}{for \code{model = "Freq"}: the node-splitting method
 of \code{netmeta::netsplit()}; default \code{"Back-calculation"} (SIDE), as
@@ -123,8 +131,12 @@ PLoS Med 17:e1003082; Papakonstantinou et al. 2020, Campbell Syst Rev
     concerns if the node-splitting p >= 0.10, otherwise the direct and
     indirect CIs compared over three regions (below, within, above the
     range of equivalence). Other comparisons: the design-by-treatment test,
-    p > 0.10 no, 0.05-0.10 some, <= 0.05 major concerns; "Not assessed" if
-    it cannot be estimated (no closed loops).}
+    p > 0.10 no, 0.05-0.10 some, <= 0.05 major concerns. When the network
+    has no closed loops the test cannot be computed: "Not assessed", as the
+    CINeMA web application leaves it for the reviewer (no downgrade;
+    \code{no.loops = "not assessed"}, default), "Not applicable"
+    (\code{no.loops = "not applicable"}), or major concerns as in the
+    CINeMA paper (\code{no.loops = "major"}).}
 }
 For ratio outcomes (HR, RR, OR) everything is compared on the log scale,
 i.e. against \code{log(clinical.effect.size)}, as CINeMA's bounds

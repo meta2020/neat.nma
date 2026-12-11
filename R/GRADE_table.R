@@ -148,12 +148,12 @@ heter <- function(set, low1, up1, low2, up2, est = (low1 + up1) / 2) {
 ## - direct-only or indirect-only evidence: the design-by-treatment test,
 ##   p > 0.10 no, 0.05 < p <= 0.10 some, p <= 0.05 major; NA if not estimable
 ##
-incoh <- function(set, p, d.low, d.up, i.low, i.up, global.p = NA) {
+incoh <- function(set, p, d.low, d.up, i.low, i.up, global.p = NA, no.global = NA) {
   areas <- function(l, h) cbind(l < -set, l < set & h > -set, h > set)
   mixed <- !is.na(d.low) & !is.na(d.up) & !is.na(i.low) & !is.na(i.up)
   agree <- rowSums(areas(d.low, d.up) == areas(i.low, i.up))
   by.ci <- c(3, 3, 2, 1)[agree + 1]
-  glob <- if (is.na(global.p)) NA_real_ else if (global.p > 0.1) 1 else if (global.p > 0.05) 2 else 3
+  glob <- if (is.na(global.p)) no.global else if (global.p > 0.1) 1 else if (global.p > 0.05) 2 else 3
   ifelse(mixed, ifelse(!is.na(p) & p >= 0.1, 1, by.ci), glob)
 }
 
@@ -217,12 +217,15 @@ incoh <- function(set, p, d.low, d.up, i.low, i.up, global.p = NA) {
 }
 
 ## design-by-treatment test p-value, as CINeMA: Q.inc.random (random effects)
-## or the between-designs Q (common effect); NA if not estimable
+## or the between-designs Q (common effect); NA if not estimable, with
+## attribute no.loops = TRUE when that is because the network has no closed
+## loops (0 degrees of freedom between designs)
 .dbt_p <- function(nm) {
   dd <- decomp.design(nm, warn = FALSE)
+  df.between <- dd$Q.decomp["Between designs", "df"]
   q <- if (!isFALSE(nm$random)) dd$Q.inc.random else dd$Q.decomp["Between designs", , drop = FALSE]
   if (is.null(q) || nrow(q) != 1 || !is.finite(q$pval) || !is.finite(q$df) || q$df <= 0) {
-    return(NA_real_)
+    return(structure(NA_real_, no.loops = isTRUE(df.between == 0)))
   }
   q$pval
 }
@@ -259,8 +262,12 @@ incoh <- function(set, p, d.low, d.up, i.low, i.up, global.p = NA) {
 #'     concerns if the node-splitting p >= 0.10, otherwise the direct and
 #'     indirect CIs compared over three regions (below, within, above the
 #'     range of equivalence). Other comparisons: the design-by-treatment test,
-#'     p > 0.10 no, 0.05-0.10 some, <= 0.05 major concerns; "Not assessed" if
-#'     it cannot be estimated (no closed loops).}
+#'     p > 0.10 no, 0.05-0.10 some, <= 0.05 major concerns. When the network
+#'     has no closed loops the test cannot be computed: "Not assessed", as the
+#'     CINeMA web application leaves it for the reviewer (no downgrade;
+#'     \code{no.loops = "not assessed"}, default), "Not applicable"
+#'     (\code{no.loops = "not applicable"}), or major concerns as in the
+#'     CINeMA paper (\code{no.loops = "major"}).}
 #' }
 #' For ratio outcomes (HR, RR, OR) everything is compared on the log scale,
 #' i.e. against \code{log(clinical.effect.size)}, as CINeMA's bounds
@@ -319,6 +326,12 @@ incoh <- function(set, p, d.low, d.up, i.low, i.up, global.p = NA) {
 #' @param imput.global.p use the design-by-treatment test for comparisons
 #' without both direct and indirect evidence, as CINeMA (default TRUE); FALSE
 #' leaves them "Not assessed"
+#' @param no.loops incoherence of the comparisons without both direct and
+#' indirect evidence when the network has no closed loops (the
+#' design-by-treatment test cannot be computed): \code{"not assessed"}
+#' (default, as the CINeMA web application; "Not assessed", no downgrade),
+#' \code{"not applicable"} ("Not applicable", no downgrade) or \code{"major"}
+#' ("Major concerns", as the CINeMA paper).
 #' @param netsplit.method for \code{model = "Freq"}: the node-splitting method
 #' of \code{netmeta::netsplit()}; default \code{"Back-calculation"} (SIDE), as
 #' CINeMA; \code{"SIDDE"} is the alternative
@@ -401,6 +414,7 @@ GRADE_table <- function(
   ind.rule = bias.rule,
   rating = c("cinema", "legacy"),
   imput.global.p = TRUE,
+  no.loops = c("not assessed", "not applicable", "major"),
   netsplit.method = "Back-calculation",
   nodesplit = NULL,
   nodesplit.args = list()
@@ -481,6 +495,7 @@ GRADE_table <- function(
   bias.rule <- match.arg(bias.rule)
   ind.rule <- match.arg(ind.rule, c("average", "majority", "highest"))
   rating <- match.arg(rating)
+  no.loops <- match.arg(no.loops)
 
   ## 1 and 3: within-study bias and indirectness ----------------------------------------
   within.bias <- .cm_rule(study.CM, rob, bias.rule)
@@ -553,14 +568,26 @@ GRADE_table <- function(
   }
   ## the regions are symmetric around 0, so the direction of a split (t1:t2 or
   ## t2:t1) does not change the judgement
-  incoherence <- incoh(set, p, d.low, d.up, i.low, i.up, global.p)
-  if (any(is.na(incoherence))) {
-    warning("Incoherence not assessed for ", sum(is.na(incoherence)), " comparison(s) ",
-      "(no direct and indirect evidence, and the design-by-treatment test ",
-      if (imput.global.p) "cannot be estimated" else "not used", "); ",
-      "judge them yourself (CINeMA paper: major concerns when there are no closed loops).",
-      call. = FALSE
+  ## no closed loops: CINeMA app, not assessed (default); not applicable;
+  ## CINeMA paper, major concerns
+  loopless <- isTRUE(attr(global.p, "no.loops"))
+  no.global <- if (loopless && no.loops == "major") 3 else NA_real_
+  incoherence <- incoh(set, p, d.low, d.up, i.low, i.up, as.numeric(global.p), no.global)
+  inc.na.lab <- if (loopless && no.loops == "not applicable") "Not applicable" else "Not assessed"
+  if (any(is.na(incoherence)) && inc.na.lab == "Not assessed") {
+    why <- if (!imput.global.p) {
+      "the design-by-treatment test not used (imput.global.p = FALSE)"
+    } else if (loopless) {
+      "the network has no closed loops"
+    } else {
+      "the design-by-treatment test cannot be estimated"
+    }
+    txt <- paste0(
+      "Incoherence not assessed for ", sum(is.na(incoherence)), " comparison(s) ",
+      "(no direct and indirect evidence; ", why, ")",
+      if (loopless) "; set no.loops = \"major\" (CINeMA paper) or \"not applicable\" to rate them" else "; judge them yourself", "."
     )
+    if (loopless) message(txt) else warning(txt, call. = FALSE)
   }
 
   ## overall confidence rating -----------------------------------------------------------
@@ -572,7 +599,7 @@ GRADE_table <- function(
     level <- pmax(4 - downgrade, 1)
   } else {
     ## earlier versions of this package
-    inc.n <- ifelse(is.na(incoherence), 3, incoherence)
+    inc.n <- ifelse(is.na(incoherence), if (inc.na.lab == "Not applicable") 1 else 3, incoherence)
     het.n <- ifelse(is.na(heterogeneity), 1, heterogeneity)
     level <- round(4 - (within.bias - 1) / 2 - (imprecision - 1) / 2 - (het.n - 1) / 4 - (inc.n - 1) / 4)
     downgrade <- 4 - level
@@ -586,7 +613,7 @@ GRADE_table <- function(
     lab3(indirectness),
     lab3(imprecision),
     lab3(heterogeneity),
-    lab3(incoherence),
+    ifelse(is.na(incoherence), inc.na.lab, lab3(incoherence)),
     c("Very low", "Low", "Moderate", "High")[level],
     row.names = comps,
     stringsAsFactors = FALSE
@@ -614,10 +641,10 @@ GRADE_table <- function(
     incoherence.p = incoherence, ## old name
     downgrade = downgrade,
     inconsist = inc,
-    global.p = global.p,
+    global.p = as.numeric(global.p),
     CIs = CIs,
     model = model,
-    rules = list(bias.rule = bias.rule, ind.rule = ind.rule, rating = rating, clinical.effect.size = clinical.effect.size)
+    rules = list(bias.rule = bias.rule, ind.rule = ind.rule, rating = rating, no.loops = no.loops, clinical.effect.size = clinical.effect.size)
   )
   class(out) <- c("GRADE_table", "list")
   out
